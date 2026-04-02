@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIPM Examination Management System — System Design Document</title>
+<style>
+:root {
+  --primary: #1a56db;
+  --primary-light: #e8edfb;
+  --primary-dark: #0f3a8e;
+  --accent: #059669;
+  --accent-light: #d1fae5;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --sidebar-width: 300px;
+  --header-height: 64px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--gray-800);
+  background: var(--gray-50);
+  line-height: 1.6;
+}
+
+/* HEADER */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--header-height);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: white;
+  display: flex; align-items: center; padding: 0 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+header .logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+header .logo span { font-weight: 300; opacity: 0.8; margin-left: 8px; }
+header .badge {
+  margin-left: 16px; background: rgba(255,255,255,0.2); padding: 2px 10px;
+  border-radius: 12px; font-size: 12px; font-weight: 500;
+}
+header .menu-btn {
+  display: none; background: none; border: none; color: white;
+  font-size: 24px; cursor: pointer; margin-right: 16px;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed; top: var(--header-height); left: 0; bottom: 0;
+  width: var(--sidebar-width); background: white;
+  border-right: 1px solid var(--gray-200);
+  overflow-y: auto; z-index: 90; padding: 16px 0;
+  transition: transform 0.3s ease;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 2px; }
+
+.sidebar .nav-section {
+  padding: 8px 20px 4px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--gray-400);
+  margin-top: 12px;
+}
+.sidebar a {
+  display: block; padding: 7px 20px; color: var(--gray-600);
+  text-decoration: none; font-size: 13.5px; border-left: 3px solid transparent;
+  transition: all 0.15s;
+}
+.sidebar a:hover { background: var(--gray-50); color: var(--primary); }
+.sidebar a.active {
+  background: var(--primary-light); color: var(--primary);
+  border-left-color: var(--primary); font-weight: 600;
+}
+.sidebar a.sub { padding-left: 36px; font-size: 12.5px; color: var(--gray-500); }
+
+/* MAIN */
+main {
+  margin-left: var(--sidebar-width); margin-top: var(--header-height);
+  padding: 40px 48px 80px;
+  max-width: 1100px;
+}
+
+/* TYPOGRAPHY */
+h1 { font-size: 32px; font-weight: 800; color: var(--gray-900); margin-bottom: 8px; letter-spacing: -0.5px; }
+h2 {
+  font-size: 24px; font-weight: 700; color: var(--gray-900);
+  margin-top: 56px; margin-bottom: 16px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--primary); letter-spacing: -0.3px;
+}
+h3 { font-size: 18px; font-weight: 600; color: var(--gray-800); margin-top: 36px; margin-bottom: 12px; }
+h4 { font-size: 15px; font-weight: 600; color: var(--gray-700); margin-top: 24px; margin-bottom: 8px; }
+p { margin-bottom: 12px; color: var(--gray-700); }
+strong { color: var(--gray-800); }
+
+/* META INFO */
+.meta-block {
+  background: white; border: 1px solid var(--gray-200); border-radius: 8px;
+  padding: 20px 24px; margin-bottom: 32px;
+}
+.meta-block .meta-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;
+}
+.meta-block .meta-item label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-400); font-weight: 600; }
+.meta-block .meta-item p { font-size: 14px; font-weight: 600; color: var(--gray-800); margin: 2px 0 0; }
+
+/* TABLES */
+table {
+  width: 100%; border-collapse: collapse; margin: 16px 0 24px;
+  font-size: 13.5px; background: white; border-radius: 8px;
+  overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+th {
+  background: var(--gray-800); color: white; text-align: left;
+  padding: 10px 14px; font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+td { padding: 9px 14px; border-bottom: 1px solid var(--gray-100); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--gray-50); }
+td:first-child { font-weight: 500; }
+
+table.compact td, table.compact th { padding: 6px 10px; font-size: 12.5px; }
+
+/* STATUS BADGES */
+.badge-pending {
+  display: inline-block; background: var(--warning-light); color: var(--warning);
+  padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;
+}
+.badge-available {
+  display: inline-block; background: var(--accent-light); color: var(--accent);
+  padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;
+}
+.badge-blocked {
+  display: inline-block; background: var(--danger-light); color: var(--danger);
+  padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;
+}
+
+/* CALLOUT BOXES */
+.callout {
+  padding: 16px 20px; border-radius: 8px; margin: 16px 0; font-size: 14px;
+  border-left: 4px solid;
+}
+.callout.info { background: var(--primary-light); border-color: var(--primary); }
+.callout.warning { background: var(--warning-light); border-color: var(--warning); }
+.callout.success { background: var(--accent-light); border-color: var(--accent); }
+.callout.danger { background: var(--danger-light); border-color: var(--danger); }
+.callout strong { display: block; margin-bottom: 4px; }
+
+/* CODE */
+code {
+  background: var(--gray-100); padding: 2px 6px; border-radius: 4px;
+  font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; color: var(--primary-dark);
+}
+pre {
+  background: var(--gray-800); color: #e5e7eb; padding: 20px;
+  border-radius: 8px; overflow-x: auto; margin: 16px 0;
+  font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px; line-height: 1.5;
+}
+
+/* CARDS */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 16px 0; }
+.card {
+  background: white; border: 1px solid var(--gray-200); border-radius: 8px;
+  padding: 20px; transition: box-shadow 0.2s;
+}
+.card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.card h4 { margin-top: 0; margin-bottom: 8px; color: var(--primary); }
+.card p { font-size: 13px; margin-bottom: 0; }
+
+/* FLOW DIAGRAM */
+.flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.flow .step {
+  background: var(--primary-light); color: var(--primary-dark); padding: 8px 16px;
+  border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.flow .arrow { color: var(--gray-400); font-size: 18px; }
+.flow .step.highlight { background: var(--accent-light); color: #065f46; }
+
+/* LISTS */
+ul, ol { margin: 8px 0 16px 20px; }
+li { margin-bottom: 4px; color: var(--gray-700); font-size: 14px; }
+
+/* SECTION */
+section { scroll-margin-top: calc(var(--header-height) + 16px); }
+
+/* TOC */
+.toc {
+  background: white; border: 1px solid var(--gray-200); border-radius: 8px;
+  padding: 24px 28px; margin: 24px 0;
+}
+.toc h3 { margin-top: 0; }
+.toc ol { columns: 2; column-gap: 32px; }
+.toc li { font-size: 14px; margin-bottom: 6px; }
+.toc a { color: var(--primary); text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+/* PHASE TIMELINE */
+.timeline { margin: 24px 0; }
+.phase {
+  display: flex; margin-bottom: 4px; align-items: stretch;
+}
+.phase-label {
+  width: 120px; flex-shrink: 0; padding: 12px 16px;
+  font-weight: 700; font-size: 13px; color: white; border-radius: 6px 0 0 6px;
+  display: flex; align-items: center;
+}
+.phase-content {
+  flex: 1; display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 10px 16px; background: white; border: 1px solid var(--gray-200);
+  border-left: none; border-radius: 0 6px 6px 0; align-items: center;
+}
+.phase-content .module {
+  background: var(--gray-100); padding: 4px 12px; border-radius: 4px;
+  font-size: 12px; font-weight: 600; color: var(--gray-700);
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: 4px 0 20px rgba(0,0,0,0.15); }
+  main { margin-left: 0; padding: 24px 20px 60px; }
+  header .menu-btn { display: block; }
+  .toc ol { columns: 1; }
+  .card-grid { grid-template-columns: 1fr; }
+  .meta-block .meta-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* PRINT */
+@media print {
+  header, .sidebar { display: none; }
+  main { margin: 0; padding: 20px; max-width: 100%; }
+  h2 { page-break-before: always; }
+  table { page-break-inside: avoid; }
+  .card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776;</button>
+  <div class="logo">CIPM<span>Examination Management System</span></div>
+  <div class="badge">System Design Document v1.0</div>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="nav-section">Overview</div>
+  <a href="#executive-summary">Executive Summary</a>
+  <a href="#system-context">System Context &amp; Goals</a>
+
+  <div class="nav-section">Requirements</div>
+  <a href="#module-1">Module 1: Scheduling</a>
+  <a href="#module-2">Module 2: Paper Setting</a>
+  <a href="#module-3">Module 3: Marking</a>
+  <a href="#module-4">Module 4: Final Grading</a>
+  <a href="#module-5">Module 5: Certificates</a>
+  <a href="#module-6">Module 6: Exam Requests</a>
+  <a href="#module-7">Module 7: Graduation</a>
+  <a href="#module-9">Module 9: Admin Config</a>
+  <a href="#module-10">Module 10: Payments</a>
+
+  <div class="nav-section">Architecture</div>
+  <a href="#nfr">Non-Functional Requirements</a>
+  <a href="#architecture">Architecture Design</a>
+  <a href="#database">Database Design</a>
+  <a href="#api">API Design</a>
+
+  <div class="nav-section">Workflows</div>
+  <a href="#workflows">Workflow State Machines</a>
+  <a href="#integrations">Integration Specs</a>
+  <a href="#security">Security Design</a>
+  <a href="#jobs">Background Jobs</a>
+  <a href="#notifications">Notifications &amp; Email</a>
+  <a href="#files">File Management</a>
+
+  <div class="nav-section">Operations</div>
+  <a href="#deployment">Deployment</a>
+  <a href="#business-rules">Business Rules</a>
+  <a href="#risks">Risks &amp; Pending Items</a>
+  <a href="#appendix">Appendices</a>
+</nav>
+
+<main>
+
+<!-- ===== TITLE ===== -->
+<h1>System Design Document</h1>
+<p style="font-size:16px;color:var(--gray-500);margin-bottom:24px;">CIPM Examination Management Module — Architecture, Workflows &amp; Technical Specifications</p>
+
+<div class="meta-block">
+  <div class="meta-grid">
+    <div class="meta-item"><label>Version</label><p>1.0 (Draft)</p></div>
+    <div class="meta-item"><label>Date</label><p>2 April 2026</p></div>
+    <div class="meta-item"><label>Phase</label><p>Analysis &amp; Planning</p></div>
+    <div class="meta-item"><label>Client</label><p>CIPM Sri Lanka</p></div>
+    <div class="meta-item"><label>Vendor</label><p>Tech One Global Lanka</p></div>
+    <div class="meta-item"><label>SRS Reference</label><p>v1.3 (110 pages)</p></div>
+  </div>
+</div>
+
+<!-- ===== 1. EXECUTIVE SUMMARY ===== -->
+<section id="executive-summary">
+<h2>1. Executive Summary</h2>
+
+<p>This document defines the system design for the CIPM Examination Management Module. The system replaces CIPM Sri Lanka's existing Microsoft Forms-based examination workflows with an automated, integrated platform covering the full examination lifecycle.</p>
+
+<h3>Technology Stack</h3>
+<table>
+  <tr><th>Layer</th><th>Technology</th></tr>
+  <tr><td>Backend API</td><td>.NET Core 8.0 Web API</td></tr>
+  <tr><td>Frontend SPA</td><td>Angular 20 + Angular Material</td></tr>
+  <tr><td>Database</td><td>SQL Server 2022</td></tr>
+  <tr><td>ORM</td><td>Entity Framework Core 8.x</td></tr>
+  <tr><td>Background Jobs</td><td>Hangfire</td></tr>
+  <tr><td>Validation</td><td>FluentValidation</td></tr>
+  <tr><td>Logging</td><td>Serilog (structured)</td></tr>
+  <tr><td>Authentication</td><td>Azure AD / Entra ID (JWT)</td></tr>
+  <tr><td>Testing</td><td>xUnit, Jasmine/Karma, Playwright</td></tr>
+  <tr><td>API Docs</td><td>Swagger / OpenAPI 3.0</td></tr>
+</table>
+
+<h3>Module Overview</h3>
+<div class="card-grid">
+  <div class="card"><h4>1. Scheduling</h4><p>Schedule Open/Closed Book, VIVA, and other assessments. Reserve/Complete flow with exam centre verification.</p></div>
+  <div class="card"><h4>2. Paper Setting</h4><p>Track exam paper preparation status. Auto-task creation. Payment calculation on finalization.</p></div>
+  <div class="card"><h4>3. Marking &amp; Moderation</h4><p>10-step approval chain. Excel/manual mark entry. LMS retrieval. Moderation workflow.</p></div>
+  <div class="card"><h4>4. Final Grading</h4><p>Weighted grade calculation across all assessments. Auto-cap for re-sit/late students. Publish to LMS.</p></div>
+  <div class="card"><h4>5. Certificates</h4><p>Bulk/individual print. Reprint (marked "Duplicate"). Stock management. PDF generation.</p></div>
+  <div class="card"><h4>6. Exam Requests</h4><p>7 request types from students. Re-correction with marker exclusion. Timeline enforcement.</p></div>
+  <div class="card"><h4>7. Graduation</h4><p>Eligibility list management. Board of Examiners approval. Ceremony scheduling and publishing.</p></div>
+  <div class="card"><h4>8. Notifications</h4><p>15+ email templates. Outlook calendar integration. Configurable body text. Automated reminders.</p></div>
+  <div class="card"><h4>9. Admin Config</h4><p>Exam types with weightages. Faculty profiles. Payment rates. Email templates. User group management.</p></div>
+  <div class="card"><h4>10. Payments</h4><p>Month-end payment aggregation and approval. Forward approved payments to ERP Business Central.</p></div>
+</div>
+
+<h3>Out of Scope</h3>
+<ul>
+  <li>Workflows or integrations beyond ERP and LMS</li>
+  <li>Academic calendar maintenance</li>
+  <li>Batch management</li>
+  <li>Runtime approval level changes or workflow modifications</li>
+  <li>Profile locking (managed by CRM)</li>
+  <li>Student exam eligibility validation</li>
+</ul>
+</section>
+
+<!-- ===== 2. SYSTEM CONTEXT ===== -->
+<section id="system-context">
+<h2>2. System Context &amp; Goals</h2>
+
+<h3>User Groups</h3>
+<table>
+  <tr><th>Role</th><th>Tenant</th><th>Primary Activities</th></tr>
+  <tr><td>Exam Coordinator</td><td>Staff</td><td>Scheduling, verification, sharing, grading verification, certificate printing, graduation</td></tr>
+  <tr><td>Paper Setter</td><td>Staff</td><td>Update paper setting status</td></tr>
+  <tr><td>Examiner / Marker</td><td>Staff</td><td>Enter assessment marks</td></tr>
+  <tr><td>Moderator</td><td>Staff</td><td>Review and moderate marks</td></tr>
+  <tr><td>Supervisor / Invigilator</td><td>Staff</td><td>Assessment marking, exam invigilation</td></tr>
+  <tr><td>Manager Examination</td><td>Staff</td><td>Approve results, payments, delegate requests</td></tr>
+  <tr><td>Director PAA</td><td>Staff</td><td>Final approval for results and grading</td></tr>
+  <tr><td>Director Examination</td><td>Staff</td><td>Approve graduation eligibility list</td></tr>
+  <tr><td>System Admin</td><td>Staff</td><td>Configure exam types, profiles, rates, templates</td></tr>
+  <tr><td>Students</td><td>Student</td><td>Submit exam centre preferences, submit requests, view results via LMS</td></tr>
+</table>
+
+<h3>External Systems</h3>
+<table>
+  <tr><th>System</th><th>Purpose</th><th>Status</th></tr>
+  <tr><td>ERP - Business Central</td><td>Course, batch, faculty, unit data; payment forwarding</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+  <tr><td>ERP - CRM</td><td>Student enrollment, PI numbers, profile locking</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+  <tr><td>Moodle LMS</td><td>Retrieve marks; publish results and final grades</td><td><span class="badge-pending">Docs Available / Creds Pending</span></td></tr>
+  <tr><td>Microsoft 365 / Outlook</td><td>Calendar items (tentative and finalized)</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+  <tr><td>Active Directory</td><td>Student lookup for extra student enrollment</td><td><span class="badge-blocked">ACCESS PENDING</span></td></tr>
+  <tr><td>Email Service</td><td>Bulk email notifications with retry</td><td><span class="badge-pending">To be configured</span></td></tr>
+  <tr><td>Azure AD / Entra ID</td><td>Staff and Student tenant authentication</td><td><span class="badge-blocked">CONFIG PENDING</span></td></tr>
+</table>
+
+<h3>Design Goals</h3>
+<ol>
+  <li><strong>Strict separation of concerns</strong> — 3-tier backend, module-based frontend</li>
+  <li><strong>External system resilience</strong> — Stub interfaces for all pending APIs; swap when available</li>
+  <li><strong>Workflow integrity</strong> — Every approval chain enforces correct state transitions</li>
+  <li><strong>Auditability</strong> — Full audit trail on all actions; request history on all workflows</li>
+  <li><strong>Multi-tenancy</strong> — Clean Staff/Student tenant separation at auth level</li>
+</ol>
+</section>
+
+<!-- ===== MODULES ===== -->
+<section id="module-1">
+<h2>3. Module 1: Exam &amp; Assessment Scheduling</h2>
+<p><strong>SRS Sections:</strong> 2.6-2.6.4, 2.12-2.14 &nbsp;|&nbsp; <strong>Actor:</strong> Exam Coordinator</p>
+
+<h3>Three Scheduling Forms</h3>
+<table>
+  <tr><th>Form</th><th>Exam Code Format</th><th>Reserve</th><th>Centre Verification</th></tr>
+  <tr><td>Open/Closed Book Exam</td><td><code>EX[CourseCode][BatchCode][Year]001</code></td><td>Yes</td><td>Yes</td></tr>
+  <tr><td>VIVA</td><td><code>VIVA[CourseCode][BatchCode][Year]001</code></td><td>Yes</td><td>Yes</td></tr>
+  <tr><td>Other Assessments</td><td><code>AS[CourseCode][BatchCode][Year]001</code></td><td>No</td><td>No</td></tr>
+</table>
+
+<h3>Reserve vs Complete Flow</h3>
+<div class="flow">
+  <span class="step">Fill Form</span><span class="arrow">&#8594;</span>
+  <span class="step">Reserve (Tentative)</span><span class="arrow">&#8594;</span>
+  <span class="step">Students Submit Centre Pref</span><span class="arrow">&#8594;</span>
+  <span class="step">Coordinator Verifies Centres</span><span class="arrow">&#8594;</span>
+  <span class="step">Publish</span><span class="arrow">&#8594;</span>
+  <span class="step highlight">Complete (Finalized)</span>
+</div>
+<div class="callout info"><strong>Direct Complete:</strong> If coordinator clicks Complete directly (skipping Reserve), exam centre verification is bypassed. Default centres from batch mapping are used.</div>
+
+<h3>Post-Completion Triggers</h3>
+<ul>
+  <li>Auto-create Paper Setting task for Open/Closed Book and VIVA</li>
+  <li>Schedule Hangfire reminders: paper setting (2 weeks before), mark submission (1 week after), assessment sharing (5 days after)</li>
+  <li>Create finalized Outlook calendar items for all students and faculty</li>
+  <li>Send notification emails to all students and faculty</li>
+</ul>
+
+<h3>Key Rules</h3>
+<ul>
+  <li>Max 250 extra students per exam (from Active Directory)</li>
+  <li>No batch selected = students are "Special Batch"</li>
+  <li>After Complete, editing is disabled</li>
+  <li>If Paper Setter = "Question Bank", no notification and no payment calculation</li>
+  <li>All users need O365 accounts for calendar items</li>
+  <li>Non-responding students get default centre (from Student ID prefix; no prefix = Colombo)</li>
+</ul>
+</section>
+
+<section id="module-2">
+<h2>4. Module 2: Paper Setting</h2>
+<p><strong>SRS Sections:</strong> 2.7-2.7.3, 2.16-2.18 &nbsp;|&nbsp; <strong>Actors:</strong> Exam Coordinator, Paper Setter, Manager Examination</p>
+
+<h3>Status Lifecycle</h3>
+<div class="flow">
+  <span class="step">Task Created</span><span class="arrow">&#8594;</span>
+  <span class="step">In Progress</span><span class="arrow">&#8596;</span>
+  <span class="step">Hold</span><span class="arrow">&#8594;</span>
+  <span class="step">Complete</span><span class="arrow">&#8594;</span>
+  <span class="step highlight">Finalized</span><span class="arrow">&#8594;</span>
+  <span class="step">Payment Approval</span><span class="arrow">&#8594;</span>
+  <span class="step">Sent to BC</span>
+</div>
+
+<div class="callout warning"><strong>Task Claiming:</strong> If multiple paper setters assigned, all receive the task. First to take action claims it; others cannot act.</div>
+
+<h3>Payment</h3>
+<ul>
+  <li>On Finalized: payment notification to Finance Division</li>
+  <li>Monthly: aggregated payment notification on last day of month</li>
+  <li>Payment formula: <span class="badge-blocked">PENDING</span></li>
+</ul>
+</section>
+
+<section id="module-3">
+<h2>5. Module 3: Marking &amp; Moderation</h2>
+<p><strong>SRS Sections:</strong> 2.8-2.8.3, 2.19-2.24 &nbsp;|&nbsp; <strong>Actors:</strong> Exam Coordinator, Examiner, Moderator, Manager Examination, Director PAA</p>
+
+<h3>Full Approval Chain (10 Steps)</h3>
+<div class="flow">
+  <span class="step">Share Assessment</span><span class="arrow">&#8594;</span>
+  <span class="step">Examiner Marks</span><span class="arrow">&#8594;</span>
+  <span class="step">Coordinator Verify</span><span class="arrow">&#8594;</span>
+  <span class="step">Moderator Review</span><span class="arrow">&#8594;</span>
+  <span class="step">Coordinator Verify</span><span class="arrow">&#8594;</span>
+  <span class="step">Manager Approve</span><span class="arrow">&#8594;</span>
+  <span class="step">Director Final Approve</span><span class="arrow">&#8594;</span>
+  <span class="step highlight">Publish to LMS</span>
+</div>
+
+<div class="callout danger"><strong>Rejection at any level</strong> requires mandatory remarks. Rejected requests are reassigned by Coordinator to a different marker or moderator.</div>
+
+<h3>Mark Entry Methods</h3>
+<table>
+  <tr><th>Method</th><th>Details</th></tr>
+  <tr><td>Excel Upload</td><td>Upload .xlsx (max 100MB). Data populated in grid. Grade auto-calculated.</td></tr>
+  <tr><td>Manual Entry</td><td>Enter marks per student in grid. Absent students: no marks entered.</td></tr>
+  <tr><td>LMS Retrieval</td><td>Pull from Moodle for VIVA, Assignment, Case Study, Report, Research, MCQ. Periodic sync.</td></tr>
+</table>
+
+<h3>CAP Marks Rule</h3>
+<div class="callout info"><strong>For Re-sit, Resubmission, and Late Submission:</strong> If original marks &ge; 40, CAP = 40. If original marks &lt; 40, CAP = original marks. Late submission details captured from LMS.</div>
+
+<h3>Moderation</h3>
+<ul>
+  <li>Moderator enters moderated marks in separate column</li>
+  <li>If moderated marks filled, grade calculation uses moderated marks instead of original</li>
+  <li>Moderator remarks shown in separate column at approval stages</li>
+  <li>CSV/Excel export available at every approval stage</li>
+</ul>
+</section>
+
+<section id="module-4">
+<h2>6. Module 4: Final Grading &amp; Result Publish</h2>
+<p><strong>SRS Sections:</strong> 3.4, 2.8.4-2.8.5, 2.25-2.28 &nbsp;|&nbsp; <strong>Actors:</strong> Exam Coordinator, Manager Examination, Director PAA</p>
+
+<h3>Final Grade Calculation</h3>
+<pre>Final Grade = SUM(Assessment Mark x Weightage) for all assessment types in a course</pre>
+
+<h3>Grade Level Criteria</h3>
+<table>
+  <tr><th>Score</th><th>Level</th><th>Description</th></tr>
+  <tr><td>80-100</td><td><strong>DP</strong></td><td>Distinction Pass</td></tr>
+  <tr><td>65-79</td><td><strong>MP</strong></td><td>Merit Pass</td></tr>
+  <tr><td>40-64</td><td><strong>OP</strong></td><td>Ordinary Pass (General Pass)</td></tr>
+  <tr><td>0-39</td><td><strong>Fail</strong></td><td>Fail</td></tr>
+</table>
+
+<div class="callout warning"><strong>Automatic Capping:</strong> Re-sit/Retake students and Late Submission students are automatically capped at OP (General Pass) regardless of actual marks.</div>
+
+<h3>Approval &amp; Publish</h3>
+<div class="flow">
+  <span class="step">All Assessments Complete</span><span class="arrow">&#8594;</span>
+  <span class="step">Coordinator Verify (may edit marks)</span><span class="arrow">&#8594;</span>
+  <span class="step">Manager Approve</span><span class="arrow">&#8594;</span>
+  <span class="step">Director Final Approve</span><span class="arrow">&#8594;</span>
+  <span class="step highlight">Publish to LMS</span>
+</div>
+
+<p><strong>LMS Publish Parameters:</strong> Batch, Student ID, Course, Unit, Grade Level, GPA</p>
+<p><strong>GPA Criteria:</strong> <span class="badge-blocked">PENDING</span></p>
+</section>
+
+<section id="module-5">
+<h2>7. Module 5: Certificate &amp; Transcript Printing</h2>
+<p><strong>SRS Sections:</strong> 3.4 (pp.33-36), 2.31-2.37 &nbsp;|&nbsp; <strong>Actors:</strong> Exam Coordinator, Manager/Assistant Manager</p>
+
+<h3>Request Sources</h3>
+<table>
+  <tr><th>Source</th><th>Type</th><th>Notes</th></tr>
+  <tr><td>Bulk Request</td><td>Original certificates for all eligible students</td><td>Batch + Course selection</td></tr>
+  <tr><td>Reprint Request</td><td>Individual reprint</td><td>Marked as "Duplicate"</td></tr>
+  <tr><td>Student Request</td><td>From Module 6 (Exam Requests)</td><td>Forwarded after approval</td></tr>
+</table>
+
+<h3>Flow</h3>
+<div class="flow">
+  <span class="step">Initiate Request</span><span class="arrow">&#8594;</span>
+  <span class="step">Manager Approves</span><span class="arrow">&#8594;</span>
+  <span class="step">Generate</span><span class="arrow">&#8594;</span>
+  <span class="step">Print</span><span class="arrow">&#8594;</span>
+  <span class="step highlight">Issue (PDF export + stock update)</span>
+</div>
+
+<p><strong>Eligibility:</strong> Student must have at least General Pass (OP or above).</p>
+<p><strong>Stock Balance:</strong> <code>Generated Count - Issued Count</code></p>
+<p><strong>Certificate search:</strong> By PID or serial number. Payment history viewable at time of issuing.</p>
+</section>
+
+<section id="module-6">
+<h2>8. Module 6: Exam-Related Request Management</h2>
+<p><strong>SRS Sections:</strong> 2.9-2.10.1, 2.30 &nbsp;|&nbsp; <strong>Actor:</strong> Exam Coordinator</p>
+
+<h3>Seven Request Types</h3>
+<table>
+  <tr><th>Type</th><th>On Approval</th><th>Special Rules</th></tr>
+  <tr><td>Certificate</td><td>Forward to Module 5</td><td></td></tr>
+  <tr><td>Transcript</td><td>Forward to Module 5</td><td></td></tr>
+  <tr><td>Re-sit</td><td>Add to approved list</td><td>Available when adding extra students</td></tr>
+  <tr><td>Re-correction</td><td>Forward to selected paper marker</td><td>Original marker excluded. Open/Closed Book goes to marking workflow; others done in LMS</td></tr>
+  <tr><td>Mitigation</td><td>Add to approved list</td><td></td></tr>
+  <tr><td>Excuse</td><td>Add to approved list</td><td>Notify if student exceeds hardcoded limit (<span class="badge-blocked">value PENDING</span>)</td></tr>
+  <tr><td>Resubmission</td><td>Add to approved list</td><td></td></tr>
+</table>
+
+<h3>Re-correction Timelines</h3>
+<table class="compact">
+  <tr><th>Rule</th><th>Duration</th><th>Action</th></tr>
+  <tr><td>Forwarding to marker</td><td>3 days</td><td>Reminder if not forwarded</td></tr>
+  <tr><td>Marker completion</td><td>20 days</td><td>Reminder if not completed</td></tr>
+  <tr><td>Result publication</td><td>30 days</td><td>From initial request receipt</td></tr>
+</table>
+</section>
+
+<section id="module-7">
+<h2>9. Module 7: Graduation Management</h2>
+<p><strong>SRS Sections:</strong> 1.7, 2.10.4-2.10.5, 2.38-2.39 &nbsp;|&nbsp; <strong>Actors:</strong> Exam Coordinator, Director Examination / BOE</p>
+
+<div class="flow">
+  <span class="step">Retrieve Eligibility List</span><span class="arrow">&#8594;</span>
+  <span class="step">Add/Remove Students</span><span class="arrow">&#8594;</span>
+  <span class="step">Submit for BOE Approval</span><span class="arrow">&#8594;</span>
+  <span class="step">Approve (or Return)</span><span class="arrow">&#8594;</span>
+  <span class="step">Set Graduation Date + Upload PDF</span><span class="arrow">&#8594;</span>
+  <span class="step highlight">Publish (Email all students)</span>
+</div>
+
+<ul>
+  <li>Multiple approvers can act simultaneously</li>
+  <li>If returned: Coordinator can edit grade level; original shown alongside</li>
+  <li>Instructions PDF attached to email (max 10MB)</li>
+</ul>
+</section>
+
+<section id="module-9">
+<h2>10. Module 9: Admin Configurations</h2>
+<p><strong>SRS Sections:</strong> 6, 2.15, 2.29, 4.1 &nbsp;|&nbsp; <strong>Actor:</strong> System Admin</p>
+
+<div class="card-grid">
+  <div class="card"><h4>Exam Type Config</h4><p>Add exam types with weightages, topics, subject codes per course. Cannot edit/delete if exams already scheduled. Total weightage shown in red.</p></div>
+  <div class="card"><h4>Faculty Profile Config</h4><p>Manage faculty (Invigilator, Moderator, Supervisor, VIVA Examiner, Paper Setter, Examiner). Same person can have multiple roles. ECF tracking.</p></div>
+  <div class="card"><h4>Payment Rate Config</h4><p>Configure rates by program and assessment type. Admin can view and edit.</p></div>
+  <div class="card"><h4>Email Template Config</h4><p>Edit email body text. System variables are locked (non-editable).</p></div>
+  <div class="card"><h4>Request Delegation</h4><p>Reassign tasks between users. If payment-related, payments go to new assignee. Accessible to Manager Exam + Admin.</p></div>
+  <div class="card"><h4>User Group Management</h4><p>Assign/remove/edit user groups and form/module access.</p></div>
+</div>
+</section>
+
+<section id="module-10">
+<h2>11. Module 10: Payment Processing</h2>
+<p><strong>SRS Sections:</strong> 3, 4 &nbsp;|&nbsp; <strong>Actor:</strong> Manager Examination</p>
+
+<div class="flow">
+  <span class="step">Month-End Job Runs</span><span class="arrow">&#8594;</span>
+  <span class="step">Aggregate Finalized Payments</span><span class="arrow">&#8594;</span>
+  <span class="step">Manager Reviews</span><span class="arrow">&#8594;</span>
+  <span class="step">Approve / Reject</span><span class="arrow">&#8594;</span>
+  <span class="step highlight">Forward to ERP-BC</span>
+</div>
+
+<p>Payment reasons: Paper Setting, Paper Marking, Moderation, Invigilation, Supervision</p>
+<p>Payment formulas: <span class="badge-blocked">ALL PENDING</span></p>
+<p>Payment details downloadable in predefined format at each stage.</p>
+</section>
+
+<!-- ===== NON-FUNCTIONAL ===== -->
+<section id="nfr">
+<h2>12. Non-Functional Requirements</h2>
+
+<table>
+  <tr><th>Category</th><th>Metric</th><th>Target</th></tr>
+  <tr><td>Performance</td><td>API response (p95)</td><td>&lt; 500ms</td></tr>
+  <tr><td>Performance</td><td>Bulk mark upload (250 students)</td><td>&lt; 10 seconds</td></tr>
+  <tr><td>Performance</td><td>Bulk email (500 recipients)</td><td>Queued &lt; 5s; delivered &lt; 10 min</td></tr>
+  <tr><td>Scalability</td><td>Concurrent staff users</td><td>Up to 50</td></tr>
+  <tr><td>Scalability</td><td>Emails per month</td><td>5,000 - 10,000</td></tr>
+  <tr><td>Availability</td><td>System uptime (business hours)</td><td>99.5%</td></tr>
+  <tr><td>Security</td><td>Authentication</td><td>JWT via Azure AD (two tenants)</td></tr>
+  <tr><td>Security</td><td>Authorization</td><td>Role-based per permission matrix</td></tr>
+  <tr><td>Security</td><td>Data protection</td><td>EF Core parameterized queries, Angular sanitization, CORS</td></tr>
+</table>
+</section>
+
+<!-- ===== ARCHITECTURE ===== -->
+<section id="architecture">
+<h2>13. Architecture Design</h2>
+
+<h3>Backend: 3-Tier Layered Architecture</h3>
+
+<table>
+  <tr><th>Tier</th><th>Project</th><th>Responsibility</th></tr>
+  <tr><td><strong>Tier 1</strong></td><td>CIPM.ExamManagement.API</td><td>Controllers (thin), DTOs (records), FluentValidation, Middleware (exception, tenant, audit), Swagger</td></tr>
+  <tr><td><strong>Tier 2</strong></td><td>CIPM.ExamManagement.Business</td><td>Service interfaces &amp; implementations (ALL business rules), Hangfire jobs, External clients (Moodle, ERP stubs, O365, Email), Validators</td></tr>
+  <tr><td><strong>Tier 3</strong></td><td>CIPM.ExamManagement.DataAccess</td><td>Repository interfaces &amp; implementations, EF Core entities, DbContext with Fluent API configs, Migrations. NO business logic.</td></tr>
+  <tr><td><strong>Shared</strong></td><td>CIPM.ExamManagement.Shared</td><td>Constants, Enums, Helpers (ExamCodeGenerator, GradeCalculator), Custom Exceptions, Multi-tenant context</td></tr>
+</table>
+
+<div class="callout danger"><strong>Hard Rules:</strong> Business logic NEVER in controllers or repositories. Raw SQL NEVER used (EF Core only). Secrets NEVER in source code.</div>
+
+<h3>Frontend: Module-Based Architecture</h3>
+
+<table>
+  <tr><th>Module Type</th><th>Contents</th></tr>
+  <tr><td><strong>Core Module</strong> (singleton)</td><td>Auth/Error/Tenant interceptors, Auth/Role/Staff/Student guards, Auth &amp; Tenant services</td></tr>
+  <tr><td><strong>Shared Module</strong> (reusable)</td><td>Angular Material imports, DataGrid, ApprovalAction, RequestHistory, SearchableDropdown, FileUpload, Pipes</td></tr>
+  <tr><td><strong>Auth Module</strong></td><td>Staff login (Staff AD tenant), Student login (Student AD tenant)</td></tr>
+  <tr><td><strong>10 Feature Modules</strong> (lazy-loaded)</td><td>Dashboard, Scheduling, PaperSetting, Marking, Grading, Certificates, ExamRequests, Graduation, Payments, Admin</td></tr>
+</table>
+
+<div class="callout danger"><strong>Hard Rules:</strong> No inline HTML templates (separate .html per component). No <code>any</code> TypeScript type. No hardcoded API URLs (environment files only).</div>
+
+<h3>Module Organization</h3>
+<p>Both backend and frontend organized module-by-module:</p>
+<pre>Scheduling/ | PaperSetting/ | Marking/ | Grading/ | Certificates/
+Requests/   | Graduation/   | Payments/ | Admin/  | Common/</pre>
+</section>
+
+<!-- ===== DATABASE ===== -->
+<section id="database">
+<h2>14. Database Design</h2>
+
+<h3>Entity Summary (30+ entities)</h3>
+<table>
+  <tr><th>Module</th><th>Key Entities</th></tr>
+  <tr><td>Scheduling</td><td>ExamSchedule, ExamScheduleBatch, ExamScheduleUnit, ExamFacultyMember, ExamStudent, ExamCentreVerification</td></tr>
+  <tr><td>Paper Setting</td><td>PaperSettingRequest</td></tr>
+  <tr><td>Marking</td><td>AssessmentSharing, AssessmentSharingExaminer, StudentMark, ModerationRecord, ResultApproval, RejectedReassignment</td></tr>
+  <tr><td>Grading</td><td>FinalGrade, FinalGradeDetail, FinalGradeApproval</td></tr>
+  <tr><td>Certificates</td><td>CertificatePrintRequest, CertificatePrintStudent, CertificateIssuance, CertificateStock</td></tr>
+  <tr><td>Requests</td><td>ExamRequest, RequestDelegation</td></tr>
+  <tr><td>Graduation</td><td>GraduationSchedule, GraduationEligibility, GraduationApproval</td></tr>
+  <tr><td>Payments</td><td>PaymentRecord, PaymentApproval</td></tr>
+  <tr><td>Admin</td><td>ExamTypeConfig, FacultyProfile, PaymentRateConfig, EmailTemplate, UserGroup</td></tr>
+  <tr><td>Common</td><td>AuditTrailEntry, RequestHistory, NotificationLog</td></tr>
+</table>
+
+<h3>Key Relationships</h3>
+<pre>ExamSchedule 1---* ExamScheduleBatch, ExamScheduleUnit, ExamFacultyMember, ExamStudent
+ExamSchedule 1---* ExamCentreVerification, AssessmentSharing, StudentMark, ResultApproval
+ExamSchedule 1---0..1 PaperSettingRequest (auto-created for Open/Closed Book, VIVA)
+
+FacultyProfile 1---* ExamFacultyMember, AssessmentSharingExaminer, PaymentRecord
+StudentMark 1---* ModerationRecord
+FinalGrade 1---* FinalGradeDetail, FinalGradeApproval
+ExamTypeConfig 1---* FinalGradeDetail (weightage reference)
+
+CertificatePrintRequest 1---* CertificatePrintStudent 1---0..1 CertificateIssuance
+GraduationSchedule 1---* GraduationEligibility, GraduationApproval
+PaymentRecord 1---0..1 PaymentApproval</pre>
+</section>
+
+<!-- ===== API ===== -->
+<section id="api">
+<h2>15. API Design (~60 Endpoints)</h2>
+
+<h3>Module 1 - Scheduling</h3>
+<table class="compact">
+  <tr><th>Method</th><th>Route</th><th>Description</th></tr>
+  <tr><td>POST</td><td>/api/scheduling/exams</td><td>Create exam schedule (reserve or complete)</td></tr>
+  <tr><td>PUT</td><td>/api/scheduling/exams/{id}/complete</td><td>Complete a reserved exam</td></tr>
+  <tr><td>GET</td><td>/api/scheduling/exams</td><td>List exam schedules with filters</td></tr>
+  <tr><td>POST</td><td>/api/scheduling/exams/{id}/extra-students</td><td>Add extra students</td></tr>
+  <tr><td>GET</td><td>/api/scheduling/centre-verification/{examId}</td><td>Get centre verification list</td></tr>
+  <tr><td>PUT</td><td>/api/scheduling/centre-verification/{examId}/publish</td><td>Publish verified centres</td></tr>
+  <tr><td>GET</td><td>/api/scheduling/pending-assessments</td><td>Pending assessments grid</td></tr>
+</table>
+
+<h3>Module 3 - Marking</h3>
+<table class="compact">
+  <tr><th>Method</th><th>Route</th><th>Description</th></tr>
+  <tr><td>PUT</td><td>/api/marking/sharing/{id}</td><td>Update sharing status</td></tr>
+  <tr><td>POST</td><td>/api/marking/{examCode}/marks/excel</td><td>Upload marks via Excel</td></tr>
+  <tr><td>PUT</td><td>/api/marking/{examCode}/marks</td><td>Submit marks (manual)</td></tr>
+  <tr><td>PUT</td><td>/api/marking/{examCode}/verify</td><td>Coordinator verify</td></tr>
+  <tr><td>PUT</td><td>/api/marking/{examCode}/moderate</td><td>Submit moderation</td></tr>
+  <tr><td>PUT</td><td>/api/marking/{examCode}/approve</td><td>Manager approve</td></tr>
+  <tr><td>PUT</td><td>/api/marking/{examCode}/final-approve</td><td>Director final approve</td></tr>
+  <tr><td>PUT</td><td>/api/marking/{examCode}/reassign</td><td>Reassign rejected request</td></tr>
+  <tr><td>POST</td><td>/api/marking/lms-retrieve</td><td>Retrieve marks from LMS</td></tr>
+  <tr><td>GET</td><td>/api/marking/{examCode}/export</td><td>Export marks to CSV</td></tr>
+</table>
+
+<h3>Common API Patterns</h3>
+<table class="compact">
+  <tr><th>Pattern</th><th>Implementation</th></tr>
+  <tr><td>Pagination</td><td><code>?page=1&amp;pageSize=20</code></td></tr>
+  <tr><td>Filtering</td><td><code>?examCode=EX001&amp;course=HRM</code></td></tr>
+  <tr><td>Sorting</td><td><code>?sortBy=examDate&amp;sortDirection=desc</code></td></tr>
+  <tr><td>Response format</td><td><code>{ data, pagination: { page, pageSize, totalCount }, errors }</code></td></tr>
+</table>
+</section>
+
+<!-- ===== WORKFLOWS ===== -->
+<section id="workflows">
+<h2>16. Workflow State Machines</h2>
+
+<h3>Exam Scheduling</h3>
+<table class="compact">
+  <tr><th>State</th><th>Transitions To</th><th>Triggered By</th></tr>
+  <tr><td>Draft</td><td>Reserved, Completed</td><td>Coordinator submits</td></tr>
+  <tr><td>Reserved</td><td>CentreVerification</td><td>Students respond</td></tr>
+  <tr><td>CentreVerification</td><td>CentrePublished</td><td>Coordinator publishes</td></tr>
+  <tr><td>CentrePublished</td><td>Completed</td><td>Coordinator finalizes</td></tr>
+  <tr><td>Completed</td><td>(terminal)</td><td>-</td></tr>
+</table>
+
+<h3>Marking Approval Chain</h3>
+<table class="compact">
+  <tr><th>State</th><th>Transitions To</th><th>Actor</th></tr>
+  <tr><td>AssessmentShared</td><td>MarksSubmitted</td><td>Examiner</td></tr>
+  <tr><td>MarksSubmitted</td><td>CoordinatorVerified / ReturnedToExaminer</td><td>Coordinator</td></tr>
+  <tr><td>CoordinatorVerified</td><td>Moderated</td><td>Moderator</td></tr>
+  <tr><td>Moderated</td><td>ModerationVerified / ReturnedToModerator</td><td>Coordinator</td></tr>
+  <tr><td>ModerationVerified</td><td>ManagerApproved / ManagerRejected</td><td>Manager Exam</td></tr>
+  <tr><td>ManagerApproved</td><td>DirectorApproved / DirectorRejected</td><td>Director PAA</td></tr>
+  <tr><td>DirectorApproved</td><td>GradeCalculated &rarr; PublishedToLMS</td><td>System</td></tr>
+</table>
+
+<h3>Final Grading</h3>
+<table class="compact">
+  <tr><th>State</th><th>Transitions To</th><th>Actor</th></tr>
+  <tr><td>AllAssessmentsComplete</td><td>CoordinatorVerified</td><td>Coordinator</td></tr>
+  <tr><td>CoordinatorVerified</td><td>ManagerApproved / Returned</td><td>Manager Exam</td></tr>
+  <tr><td>ManagerApproved</td><td>DirectorApproved / Returned</td><td>Director PAA</td></tr>
+  <tr><td>DirectorApproved</td><td>PublishedToLMS</td><td>System</td></tr>
+</table>
+</section>
+
+<!-- ===== INTEGRATIONS ===== -->
+<section id="integrations">
+<h2>17. Integration Specifications</h2>
+
+<table>
+  <tr><th>System</th><th>Direction</th><th>Operations</th><th>Stub Strategy</th></tr>
+  <tr><td>Moodle LMS</td><td>Inbound + Outbound</td><td>Retrieve marks (Student ID, Marks, Grade, Examiner). Publish results + final grades.</td><td><code>IMoodleService</code> with real implementation. Postman collection available.</td></tr>
+  <tr><td>ERP - BC</td><td>Inbound + Outbound</td><td>Read courses/batches/faculty/units. Write approved payment details.</td><td><code>IErpBcService</code> stub with seed data. Swap when API docs arrive.</td></tr>
+  <tr><td>ERP - CRM</td><td>Inbound</td><td>Read student enrollment, PI numbers.</td><td><code>IErpCrmService</code> stub with seed data.</td></tr>
+  <tr><td>Microsoft 365</td><td>Outbound</td><td>Create tentative/finalized calendar items. Title: Course, Batch, Unit, Exam Type, Subject Code.</td><td><code>IOutlookCalendarService</code> via Microsoft Graph API.</td></tr>
+  <tr><td>Active Directory</td><td>Inbound</td><td>Student lookup by Student ID.</td><td>LDAP or Graph API. Stub returns seed student data.</td></tr>
+  <tr><td>Email Service</td><td>Outbound</td><td>Bulk email with per-message retry. 15+ templates.</td><td><code>IEmailService</code> via SMTP or SendGrid.</td></tr>
+</table>
+</section>
+
+<!-- ===== SECURITY ===== -->
+<section id="security">
+<h2>18. Security Design</h2>
+
+<h3>Authentication: Two Azure AD Tenants</h3>
+<table>
+  <tr><th>Tenant</th><th>Users</th><th>Access</th></tr>
+  <tr><td>Staff Tenant</td><td>All 10 staff roles</td><td>Full system per permission matrix</td></tr>
+  <tr><td>Student Tenant</td><td>Students</td><td>Centre preferences, requests, LMS results</td></tr>
+</table>
+
+<h3>Authorization</h3>
+<ul>
+  <li><strong>Backend:</strong> <code>[Authorize(Roles = "ExamCoordinator")]</code> on controllers/actions</li>
+  <li><strong>Frontend:</strong> Route guards (AuthGuard, RoleGuard, StaffOnlyGuard, StudentOnlyGuard)</li>
+  <li>Permission matrix from SRS Section 7 mapped to both layers</li>
+</ul>
+
+<h3>Data Protection</h3>
+<ul>
+  <li>HTTPS everywhere</li>
+  <li>No secrets in source (User Secrets dev, Azure Key Vault prod)</li>
+  <li>EF Core parameterized queries (SQL injection prevention)</li>
+  <li>Angular output encoding (XSS prevention)</li>
+  <li>CORS restricted to known origins</li>
+  <li>File upload validation (type, size)</li>
+  <li>Audit trail on all mutations</li>
+</ul>
+</section>
+
+<!-- ===== JOBS ===== -->
+<section id="jobs">
+<h2>19. Background Jobs (Hangfire)</h2>
+
+<h3>Recurring Jobs</h3>
+<table>
+  <tr><th>Job</th><th>Schedule</th><th>Logic</th></tr>
+  <tr><td>PaperSettingReminderJob</td><td>Daily</td><td>Exams within 2 weeks where paper not finalized. Remind Paper Setter + Manager.</td></tr>
+  <tr><td>MarkSubmissionReminderJob</td><td>Daily</td><td>Exams 7+ days ago, marks not submitted. Remind Examiner. Due date = 21 days.</td></tr>
+  <tr><td>AssessmentSharingReminderJob</td><td>Daily</td><td>Exams 5+ days ago, assessment not shared. Remind Coordinator.</td></tr>
+  <tr><td>ReCorrectionReminderJob</td><td>Daily</td><td>3-day forwarding + 20-day completion checks.</td></tr>
+  <tr><td>MonthEndPaymentJob</td><td>Last day of month</td><td>Aggregate finalized payments. Create records. Notify Manager.</td></tr>
+  <tr><td>LmsMarksSyncJob</td><td>Configurable</td><td>Pull updated marks from Moodle. Flag changes.</td></tr>
+</table>
+
+<h3>On-Demand Jobs</h3>
+<table>
+  <tr><th>Job</th><th>Trigger</th><th>Logic</th></tr>
+  <tr><td>EmailBatchSendJob</td><td>Any notification event</td><td>Render template, send bulk, retry per message, log all.</td></tr>
+  <tr><td>CalendarItemJob</td><td>Exam Reserve/Complete</td><td>Create/update Outlook calendar via Graph API.</td></tr>
+  <tr><td>LmsResultPublishJob</td><td>Director final approval</td><td>Send results/grades to Moodle API.</td></tr>
+</table>
+
+<div class="callout info"><strong>All jobs must be idempotent</strong> &mdash; safe to retry on failure. Jobs live in Tier 2 (Business Logic Layer) and receive services via constructor injection.</div>
+</section>
+
+<!-- ===== NOTIFICATIONS ===== -->
+<section id="notifications">
+<h2>20. Notification &amp; Email Design</h2>
+
+<h3>Email Template Catalog (15+ templates)</h3>
+<table class="compact">
+  <tr><th>#</th><th>Trigger</th><th>Recipients</th><th>Key Variables</th></tr>
+  <tr><td>1</td><td>Exam Reserve</td><td>Students</td><td>Student Name, Exam Type, Course, Unit, Date, Time, Centre Verification URL</td></tr>
+  <tr><td>2</td><td>Exam Complete</td><td>Students</td><td>Student Name, Exam Type, Course, Unit, Date, Time, Venue</td></tr>
+  <tr><td>3</td><td>Exam Reserve</td><td>Faculty</td><td>User Name, Exam Type, Course, Unit, Date, Time</td></tr>
+  <tr><td>4</td><td>Exam Complete</td><td>Faculty</td><td>Exam Type, Course, Unit, Date, Time</td></tr>
+  <tr><td>5</td><td>Paper not finalized</td><td>Paper Setter + Manager</td><td>Names, Course, Unit, Deadline, Exam Date</td></tr>
+  <tr><td>6</td><td>Paper finalized</td><td>Manager Examination</td><td>Course, Unit</td></tr>
+  <tr><td>7-8</td><td>Paper payment</td><td>Finance Division</td><td>Course, Unit, Exam Code, Exam Date, Amount</td></tr>
+  <tr><td>9</td><td>5 days after exam</td><td>Examiner</td><td>Name, Course, Unit, Due Date</td></tr>
+  <tr><td>10</td><td>7 days after exam</td><td>Examiner</td><td>Name, Course, Unit, Exam Date, Due Date</td></tr>
+  <tr><td>11-12</td><td>Marking payment</td><td>Finance Division</td><td>Course, Unit, Exam Code, Amount</td></tr>
+  <tr><td>13</td><td>Result approved</td><td>Coordinator</td><td>Course, Unit, Status</td></tr>
+  <tr><td>14</td><td>Grading approved</td><td>Coordinator</td><td>Course, Batch, Status</td></tr>
+  <tr><td>15</td><td>Request approved/rejected</td><td>Initiator</td><td>Request No, Approver, Remarks</td></tr>
+</table>
+
+<p>Admin can edit email body text. System-generated variables are locked and cannot be removed.</p>
+</section>
+
+<!-- ===== FILES ===== -->
+<section id="files">
+<h2>21. File &amp; Document Management</h2>
+
+<table>
+  <tr><th>File Type</th><th>Module</th><th>Max Size</th><th>Format</th><th>Direction</th></tr>
+  <tr><td>Marks Excel</td><td>Marking</td><td>100 MB</td><td>.xlsx, .xls</td><td>Upload</td></tr>
+  <tr><td>Graduation Instructions</td><td>Graduation</td><td>10 MB</td><td>.pdf</td><td>Upload</td></tr>
+  <tr><td>Certificate PDF</td><td>Certificates</td><td>Generated</td><td>.pdf</td><td>Download</td></tr>
+  <tr><td>Marks Export</td><td>Marking</td><td>Generated</td><td>.csv, .xlsx</td><td>Download</td></tr>
+  <tr><td>Payment Details</td><td>Payments</td><td>Generated</td><td>Predefined format</td><td>Download</td></tr>
+</table>
+
+<p><strong>Storage:</strong> Azure Blob Storage or local filesystem (configurable). Path: <code>{module}/{year}/{month}/{filename}_{guid}.{ext}</code></p>
+</section>
+
+<!-- ===== DEPLOYMENT ===== -->
+<section id="deployment">
+<h2>22. Deployment Architecture</h2>
+
+<table>
+  <tr><th>Component</th><th>Technology</th><th>Hosting</th></tr>
+  <tr><td>Angular SPA</td><td>Static build artifacts</td><td>CDN or Azure Static Web Apps</td></tr>
+  <tr><td>.NET Core API</td><td>ASP.NET Core 8.0</td><td>Azure App Service or IIS</td></tr>
+  <tr><td>Hangfire Server</td><td>In-process or separate</td><td>Same as API or separate worker</td></tr>
+  <tr><td>SQL Server</td><td>SQL Server 2022</td><td>Azure SQL or on-premise</td></tr>
+  <tr><td>File Storage</td><td>Azure Blob or local</td><td>Cloud or server filesystem</td></tr>
+  <tr><td>Cache (Optional)</td><td>Redis</td><td>For reference data caching</td></tr>
+</table>
+</section>
+
+<!-- ===== BUSINESS RULES ===== -->
+<section id="business-rules">
+<h2>23. Key Business Rules</h2>
+
+<h3>Assessment Grade Scale</h3>
+<table class="compact">
+  <tr><th>Marks</th><th>Grade</th></tr>
+  <tr><td>85-100</td><td>A+</td></tr>
+  <tr><td>70-84</td><td>A</td></tr>
+  <tr><td>65-69</td><td>A-</td></tr>
+  <tr><td>60-64</td><td>B+</td></tr>
+  <tr><td>55-59</td><td>B</td></tr>
+  <tr><td>50-54</td><td>B-</td></tr>
+  <tr><td>45-49</td><td>C+</td></tr>
+  <tr><td>40-44</td><td>C</td></tr>
+  <tr><td>35-39</td><td>C-</td></tr>
+  <tr><td>30-34</td><td>D+</td></tr>
+  <tr><td>25-29</td><td>D</td></tr>
+  <tr><td>0-24</td><td>E</td></tr>
+</table>
+
+<h3>Timing Rules</h3>
+<table class="compact">
+  <tr><th>Rule</th><th>Duration</th></tr>
+  <tr><td>Paper setting reminder</td><td>2 weeks before exam</td></tr>
+  <tr><td>Mark submission due date</td><td>21 days after exam</td></tr>
+  <tr><td>Mark submission reminder</td><td>1 week after exam</td></tr>
+  <tr><td>Assessment sharing deadline</td><td>5 days after exam</td></tr>
+  <tr><td>Re-correction forwarding</td><td>3 days (reminder)</td></tr>
+  <tr><td>Re-correction completion</td><td>20 days (reminder)</td></tr>
+  <tr><td>Re-correction publication</td><td>30 days from request</td></tr>
+  <tr><td>Monthly payment notifications</td><td>Last day of month</td></tr>
+</table>
+
+<h3>Assessment Where Marking Happens</h3>
+<table class="compact">
+  <tr><th>Type</th><th>Marking Location</th></tr>
+  <tr><td>Open/Closed Book Exam</td><td>This system (Excel/Manual)</td></tr>
+  <tr><td>Presentation (PPT)</td><td>This system</td></tr>
+  <tr><td>VIVA, Assignments, Case Studies, Reports, Research Projects, MCQ</td><td>LMS (retrieved via API)</td></tr>
+</table>
+</section>
+
+<!-- ===== RISKS ===== -->
+<section id="risks">
+<h2>24. Risks &amp; Pending Items</h2>
+
+<h3>External Dependencies (Blocking)</h3>
+<table>
+  <tr><th>Item</th><th>Modules Affected</th><th>Status</th></tr>
+  <tr><td>ERP-BC API documentation</td><td>1, 2, 3, 5, 9, 10</td><td><span class="badge-blocked">PENDING</span></td></tr>
+  <tr><td>ERP-CRM API documentation</td><td>1</td><td><span class="badge-blocked">PENDING</span></td></tr>
+  <tr><td>Moodle API credentials</td><td>3, 4</td><td><span class="badge-pending">Docs available, creds pending</span></td></tr>
+  <tr><td>Figma design link</td><td>All UI</td><td><span class="badge-blocked">PENDING</span></td></tr>
+  <tr><td>Azure AD tenant config</td><td>All</td><td><span class="badge-blocked">PENDING</span></td></tr>
+  <tr><td>O365 API auth setup</td><td>1, 8</td><td><span class="badge-blocked">PENDING</span></td></tr>
+  <tr><td>Active Directory access</td><td>1</td><td><span class="badge-blocked">PENDING</span></td></tr>
+</table>
+
+<h3>Business Rules Pending Clarification</h3>
+<table class="compact">
+  <tr><th>#</th><th>Item</th><th>SRS Ref</th></tr>
+  <tr><td>1</td><td>Payment calculation formulas (all types)</td><td>pp.14, 17, 59, 60</td></tr>
+  <tr><td>2</td><td>GPA calculation criteria</td><td>p.77</td></tr>
+  <tr><td>3</td><td>Report requirements</td><td>p.102</td></tr>
+  <tr><td>4</td><td>Audit trail format</td><td>p.98</td></tr>
+  <tr><td>5</td><td>Notification timing (Reports, Research, VIVA, MCQ)</td><td>p.108</td></tr>
+  <tr><td>6</td><td>Certificate/Transcript template formats</td><td>p.35</td></tr>
+  <tr><td>7</td><td>Marks sheet print format</td><td>p.68</td></tr>
+  <tr><td>8</td><td>MS Forms replacement scope</td><td>pp.30-32</td></tr>
+  <tr><td>9</td><td>Hardcoded excuse count limit</td><td>p.83</td></tr>
+  <tr><td>10</td><td>Student readiness notification mechanism</td><td>p.83</td></tr>
+  <tr><td>11</td><td>Payment verification method</td><td>p.82</td></tr>
+  <tr><td>12</td><td>Late submission URL mechanism</td><td>p.77</td></tr>
+  <tr><td>13</td><td>Email template locked variables</td><td>p.99</td></tr>
+  <tr><td>14</td><td>Invigilator/Supervisor payment formula</td><td>p.60</td></tr>
+</table>
+
+<h3>Technical Risks</h3>
+<table>
+  <tr><th>Risk</th><th>Probability</th><th>Impact</th><th>Mitigation</th></tr>
+  <tr><td>ERP API delays</td><td>High</td><td>High</td><td>Stub interfaces with seed data; swap when available</td></tr>
+  <tr><td>Moodle API behavior differs from docs</td><td>Medium</td><td>Medium</td><td>Postman collection available; test early</td></tr>
+  <tr><td>Calendar fails for users without O365</td><td>Medium</td><td>Medium</td><td>Graceful error handling; log warning</td></tr>
+  <tr><td>Email throttling by provider</td><td>Medium</td><td>Low</td><td>Hangfire retry with exponential backoff</td></tr>
+  <tr><td>Large Excel upload (100MB)</td><td>Low</td><td>Medium</td><td>Streaming parser; async processing</td></tr>
+</table>
+</section>
+
+<!-- ===== APPENDIX ===== -->
+<section id="appendix">
+<h2>25. Appendix: Permission Matrix</h2>
+
+<div style="overflow-x:auto;">
+<table class="compact">
+  <tr><th>Module / Function</th><th>EC</th><th>PS</th><th>EX</th><th>MOD</th><th>SUP</th><th>INV</th><th>ME</th><th>DPAA</th><th>DE</th><th>ADM</th></tr>
+  <tr><td>Assessment Scheduling</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Student Verification</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Pending Assessments</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Update Paper Setting Status</td><td></td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Paper Setting Request</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Assessment Sharing</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Assessment Marking</td><td></td><td></td><td>&#10004;</td><td></td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Verify Results &amp; Reassign</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Results Moderation</td><td></td><td></td><td></td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Result &amp; Grading Approval</td><td></td><td></td><td></td><td></td><td></td><td></td><td>&#10004;</td><td>&#10004;</td><td></td><td></td></tr>
+  <tr><td>LMS Result Retrieve</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Final Grading Verify</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Exam Requests Approval</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Re-Print Request</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Re-Print/Bulk Approval</td><td></td><td></td><td></td><td></td><td></td><td></td><td>&#10004;</td><td></td><td></td><td></td></tr>
+  <tr><td>Generate Certs &amp; Transcripts</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Graduation Eligibility</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Graduation Approval</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>&#10004;</td><td></td></tr>
+  <tr><td>Publish Graduation</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>Reports</td><td>&#10004;</td><td></td><td></td><td></td><td></td><td></td><td>&#10004;</td><td>&#10004;</td><td>&#10004;</td><td></td></tr>
+  <tr><td>System Administration</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>&#10004;</td></tr>
+  <tr><td>Audit Trail &amp; Logs</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>&#10004;</td></tr>
+  <tr><td>Month-end Payment Approval</td><td></td><td></td><td></td><td></td><td></td><td></td><td>&#10004;</td><td></td><td></td><td></td></tr>
+  <tr><td>Request Delegation</td><td></td><td></td><td></td><td></td><td></td><td></td><td>&#10004;</td><td></td><td></td><td>&#10004;</td></tr>
+</table>
+</div>
+<p style="font-size:12px;color:var(--gray-500);margin-top:8px;">EC=Exam Coordinator, PS=Paper Setter, EX=Examiner, MOD=Moderator, SUP=Supervisor, INV=Invigilator, ME=Manager Examination, DPAA=Director PAA, DE=Director Examination, ADM=Admin</p>
+</section>
+
+<hr style="margin:48px 0 24px;border:none;border-top:1px solid var(--gray-200);">
+<p style="text-align:center;font-size:13px;color:var(--gray-400);">
+  CIPM Examination Management System &mdash; System Design Document v1.0 &mdash; 2 April 2026<br>
+  Generated from SRS v1.3 (110 pages) &mdash; Tech One Global Lanka Private Limited
+</p>
+
+</main>
+
+<script>
+// Active nav link tracking
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.sidebar a');
+
+function updateActiveLink() {
+  let current = '';
+  sections.forEach(section => {
+    const top = section.offsetTop - 100;
+    if (window.scrollY >= top) current = section.id;
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+  });
+}
+
+window.addEventListener('scroll', updateActiveLink);
+window.addEventListener('load', updateActiveLink);
+
+// Close sidebar on mobile when link clicked
+navLinks.forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth <= 900) document.querySelector('.sidebar').classList.remove('open');
+  });
+});
+</script>
+
+</body>
+</html>
