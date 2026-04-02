@@ -400,44 +400,306 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
 <!-- ===== MODULES ===== -->
 <section id="module-1">
 <h2>3. Module 1: Exam &amp; Assessment Scheduling</h2>
-<p><strong>SRS Sections:</strong> 2.6-2.6.4, 2.12-2.14 &nbsp;|&nbsp; <strong>Actor:</strong> Exam Coordinator</p>
+<p><strong>SRS Sections:</strong> 2.6-2.6.4, 2.12-2.14 (Process Flows pp.7-12, Wireframes pp.40-54) &nbsp;|&nbsp; <strong>Actor:</strong> Exam Coordinator</p>
+
+<div class="callout info">
+<strong>Purpose:</strong> Automate the process of setting exam dates, ensuring there are no conflicts, and optimizing scheduling to fit within specific parameters (Exam Centre, room availability, exam duration). The Exam Coordinator creates schedules per batch, assigning different times and venues. Conflict/holiday avoidance is the coordinator's responsibility and is NOT automated by the system.
+</div>
 
 <h3>Three Scheduling Forms</h3>
 <table>
-  <tr><th>Form</th><th>Exam Code Format</th><th>Reserve</th><th>Centre Verification</th></tr>
-  <tr><td>Open/Closed Book Exam</td><td><code>EX[CourseCode][BatchCode][Year]001</code></td><td>Yes</td><td>Yes</td></tr>
-  <tr><td>VIVA</td><td><code>VIVA[CourseCode][BatchCode][Year]001</code></td><td>Yes</td><td>Yes</td></tr>
-  <tr><td>Other Assessments</td><td><code>AS[CourseCode][BatchCode][Year]001</code></td><td>No</td><td>No</td></tr>
+  <tr><th>Form</th><th>Exam Code Format</th><th>Reserve Option</th><th>Centre Verification</th><th>Key Differences</th></tr>
+  <tr><td>Open/Closed Book Exam</td><td><code>EX[CourseCode][BatchCode][Year]001</code></td><td>Yes</td><td>Yes</td><td>Requires Paper Setter, Examiner, Invigilator, Moderator</td></tr>
+  <tr><td>VIVA</td><td><code>VIVA[CourseCode][BatchCode][Year]001</code></td><td>Yes</td><td>Yes</td><td>Multiple date/time slots per exam. VIVA Examiner instead of Paper Setter.</td></tr>
+  <tr><td>Other Assessments</td><td><code>AS[CourseCode][BatchCode][Year]001</code></td><td>No (Complete only)</td><td>No</td><td>Assessment Type dropdown. No Reserve flow. No centre verification.</td></tr>
 </table>
 
-<h3>Reserve vs Complete Flow</h3>
-<div class="flow">
-  <span class="step">Fill Form</span><span class="arrow">&#8594;</span>
-  <span class="step">Reserve (Tentative)</span><span class="arrow">&#8594;</span>
-  <span class="step">Students Submit Centre Pref</span><span class="arrow">&#8594;</span>
-  <span class="step">Coordinator Verifies Centres</span><span class="arrow">&#8594;</span>
-  <span class="step">Publish</span><span class="arrow">&#8594;</span>
-  <span class="step highlight">Complete (Finalized)</span>
+<!-- OPEN/CLOSED BOOK FORM -->
+<h3>3.1 Open/Closed Book Exam Form (SRS 2.12, pp.40-45)</h3>
+
+<h4>Form Fields</h4>
+<table>
+  <tr><th>Field</th><th>Control</th><th>Required</th><th>Max Length</th><th>Data Source &amp; Rules</th></tr>
+  <tr><td>Exam Code</td><td>Auto-generated</td><td>Auto</td><td>-</td><td>Format: <code>EX[CourseCode][BatchCode][Year]001</code>. Unique.</td></tr>
+  <tr><td>Select Faculty</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Values from ERP-BC</td></tr>
+  <tr><td>Select Course</td><td>Searchable Dropdown</td><td>Yes</td><td>-</td><td>Values from ERP-BC</td></tr>
+  <tr><td>Select Batch/s</td><td>Searchable Dropdown</td><td>Optional</td><td>-</td><td>Multi-select. Values from ERP-BC. All batches except inactive. When adding a batch, the relevant exam centre is displayed and all selected batches shown in a grid with edit/delete options. Mapping done using batch code. If submitting without this field, a confirmation message must be shown.</td></tr>
+  <tr><td>Select Unit/s</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Multi-select. Values from ERP-BC.</td></tr>
+  <tr><td>Select Paper Setter &amp; Examiner</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Multi-select. Values from Profile Configuration. Visible only for Open/Closed Book Exam type. If "Question Bank" selected: no notification generation, no payment calculation.</td></tr>
+  <tr><td>Select Invigilator</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Multi-select. Values from Profile Configuration. Visible only for Open/Closed Book Exam type.</td></tr>
+  <tr><td>Select Moderator</td><td>Dropdown</td><td>Dependent</td><td>-</td><td>Multi-select. Values from Profile Configuration. Visible and mandatory only for Open/Closed Book Exam type.</td></tr>
+  <tr><td>Select Supervisor</td><td>Dropdown</td><td>Optional</td><td>-</td><td>Values from Profile Configuration. Visible only for Open/Closed Book Exam type.</td></tr>
+  <tr><td>Subject Code</td><td>Text</td><td>Yes</td><td>55</td><td></td></tr>
+  <tr><td>Date</td><td>DatePicker</td><td>Dependent</td><td>-</td><td>Required to Complete the schedule. Not required for Reserve.</td></tr>
+  <tr><td>Time</td><td>TimePicker</td><td>Dependent</td><td>-</td><td>Required to Complete. Option to select "whole day" - if selected, from/to time fields are disabled.</td></tr>
+  <tr><td>Examination Delivery Mode</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Physical (default), Online. User can edit anytime.</td></tr>
+  <tr><td>Comment Section</td><td>Rich Text Area</td><td>Optional</td><td>255</td><td>Content attached to the email body of the 1st notification.</td></tr>
+  <tr><td>Add Extra Students</td><td>Button (+)</td><td>Optional</td><td>-</td><td>Opens popup dialog. Max 250 students. Search by Student ID from Active Directory.</td></tr>
+  <tr><td>Exam Centre Verification Link</td><td>Text</td><td>Yes</td><td>55</td><td>URL included in the email body when reserving the date.</td></tr>
+</table>
+
+<h4>Form Actions</h4>
+<table>
+  <tr><th>Button</th><th>Behavior</th></tr>
+  <tr><td><strong>Reserve</strong></td><td>Creates tentative calendar item. User can reopen and change time later. Sends 1st notification to students with exam date + MS Forms link for preferred exam centre. Sends notification to faculty with date/time.</td></tr>
+  <tr><td><strong>Complete</strong></td><td>Finalizes the schedule. Students notified with exam date, time, and venue. Finalized Outlook calendar item created for all students, faculty, and logged-in user. If completing directly (no Reserve), exam centre details collected from batch ID mapping. Editing is DISABLED after Complete.</td></tr>
+  <tr><td><strong>Close</strong></td><td>Closes the form and returns to previous page.</td></tr>
+</table>
+
+<!-- VIVA FORM -->
+<h3>3.2 VIVA Assessment Form (SRS 2.12, pp.46-49)</h3>
+
+<h4>Form Fields</h4>
+<table>
+  <tr><th>Field</th><th>Control</th><th>Required</th><th>Max Length</th><th>Data Source &amp; Rules</th></tr>
+  <tr><td>Exam Code</td><td>Auto-generated</td><td>Auto</td><td>-</td><td>Format: <code>VIVA[CourseCode][BatchCode][Year]001</code></td></tr>
+  <tr><td>Select Faculty</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Values from ERP-BC</td></tr>
+  <tr><td>Select Course</td><td>Searchable Dropdown</td><td>Yes</td><td>-</td><td>Values from ERP-BC</td></tr>
+  <tr><td>Select Batch/s</td><td>Searchable Dropdown</td><td>Optional</td><td>-</td><td>Multi-select. Same batch grid behavior as Open/Closed Book. Inactive batches excluded. Confirmation if submitting without batch.</td></tr>
+  <tr><td>Select Unit/s</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Multi-select. From ERP-BC.</td></tr>
+  <tr><td>Add Extra Students</td><td>Button (+)</td><td>Optional</td><td>-</td><td>Same popup as Open/Closed Book. Max 250.</td></tr>
+  <tr><td>Subject Code</td><td>Text</td><td>Yes</td><td>55</td><td></td></tr>
+  <tr><td>Supervisor/s</td><td>Dropdown</td><td>Optional</td><td>-</td><td>From Profile Configuration.</td></tr>
+  <tr><td>VIVA Examiner/s</td><td>Dropdown</td><td>Yes</td><td>-</td><td>From Profile Configuration.</td></tr>
+  <tr><td>Date</td><td>DatePicker</td><td>Dependent</td><td>-</td><td><strong>Multi-select.</strong> Multiple date slots for same exam.</td></tr>
+  <tr><td>Time</td><td>TimePicker</td><td>Dependent</td><td>-</td><td><strong>Multi-select.</strong> Multiple time slots. Whole-day option.</td></tr>
+  <tr><td>VIVA Delivery Mode</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Physical (default), Online.</td></tr>
+  <tr><td>Comment Section</td><td>Rich Text Area</td><td>Optional</td><td>255</td><td>Attached to 1st notification email body.</td></tr>
+  <tr><td>Exam Centre Verification Link</td><td>Text</td><td>Yes</td><td>55</td><td>Included in reserve email body.</td></tr>
+</table>
+
+<div class="callout info">
+<strong>VIVA-Specific Rules:</strong>
+<ul style="margin-top:8px;margin-bottom:0">
+  <li>Multiple date/time slots generated for the same examination</li>
+  <li>Once completed, a new Outlook event is created for the batch</li>
+  <li>Calendar item title must include: Course, Batch, Unit, Exam Type, Subject Code</li>
+  <li>System does NOT manage individualized exam time durations per student - all students get the standard duration</li>
+</ul>
 </div>
-<div class="callout info"><strong>Direct Complete:</strong> If coordinator clicks Complete directly (skipping Reserve), exam centre verification is bypassed. Default centres from batch mapping are used.</div>
 
-<h3>Post-Completion Triggers</h3>
+<!-- OTHER ASSESSMENT FORM -->
+<h3>3.3 Other Assessment Form (SRS 2.6.3-2.6.4, pp.49-51)</h3>
+
+<h4>Form Fields</h4>
+<table>
+  <tr><th>Field</th><th>Control</th><th>Required</th><th>Max Length</th><th>Data Source &amp; Rules</th></tr>
+  <tr><td>Exam Code</td><td>Auto-generated</td><td>Auto</td><td>-</td><td>Format: <code>AS[CourseCode][BatchCode][Year]001</code></td></tr>
+  <tr><td>Select Faculty</td><td>Dropdown</td><td>Yes</td><td>-</td><td>From ERP-BC</td></tr>
+  <tr><td>Select Course</td><td>Searchable Dropdown</td><td>Yes</td><td>-</td><td>From ERP-BC</td></tr>
+  <tr><td>Select Batch/s</td><td>Searchable Dropdown</td><td>Optional</td><td>-</td><td>Multi-select. From ERP-BC. All batches available.</td></tr>
+  <tr><td>Select Unit/s</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Multi-select. From ERP-BC.</td></tr>
+  <tr><td>Assessment Type</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Presentation, Assignments, Case Studies, Reports, Research Projects, MCQ</td></tr>
+  <tr><td>Add Extra Students</td><td>Button (+)</td><td>Optional</td><td>-</td><td>Same popup. Max 250.</td></tr>
+  <tr><td>Subject Code</td><td>Text</td><td>Yes</td><td>55</td><td></td></tr>
+  <tr><td>Select Examiner/s</td><td>Dropdown</td><td>Yes</td><td>-</td><td>From Profile Configuration.</td></tr>
+  <tr><td>Supervisor/s</td><td>Dropdown</td><td>Optional</td><td>-</td><td>From Profile Configuration.</td></tr>
+  <tr><td>Select Paper Setter</td><td>Dropdown</td><td>Yes</td><td>-</td><td>From Profile Configuration.</td></tr>
+  <tr><td>Date</td><td>DatePicker</td><td>Dependent</td><td>-</td><td>Multi-select. Required to Complete.</td></tr>
+  <tr><td>Time</td><td>TimePicker</td><td>Dependent</td><td>-</td><td>Whole-day option.</td></tr>
+  <tr><td>Assessment Delivery Mode</td><td>Dropdown</td><td>Yes</td><td>-</td><td>Physical (default), Online.</td></tr>
+  <tr><td>Comment Section</td><td>Rich Text Area</td><td>Optional</td><td>255</td><td>Attached to notification email body.</td></tr>
+</table>
+
+<div class="callout warning">
+<strong>Other Assessment Differences:</strong> No Reserve button (Complete only). No Exam Centre Verification process. No Invigilator or Moderator fields.
+</div>
+
+<!-- EXTRA STUDENTS POPUP -->
+<h3>3.4 Add Extra Students Popup (SRS pp.43-45)</h3>
+<p>Opened via the "+" button on any scheduling form. Maximum 250 students can be added. Re-sit students can also be added here.</p>
+
+<table>
+  <tr><th>Field</th><th>Control</th><th>Required</th><th>Max Length</th><th>Rules</th></tr>
+  <tr><td>Student ID</td><td>Searchable Dropdown</td><td>Yes</td><td>10</td><td>Values from Active Directory. Copy &amp; paste option available.</td></tr>
+  <tr><td>Student Name</td><td>Auto-fill</td><td>-</td><td>-</td><td>Auto-populated from AD on Student ID selection.</td></tr>
+  <tr><td>Select Reason</td><td>Dropdown</td><td>Yes</td><td>-</td><td><strong>Re-sit:</strong> If selected, only pending approved re-sit request students listed. <strong>Resubmission, Excuse, Mitigation, Other:</strong> Standard entries.</td></tr>
+  <tr><td>Batch</td><td>Dropdown</td><td>Optional</td><td>-</td><td>Only batches relevant to the selected student's enrollment and course registration. When batch selected, exam centre auto-fills from batch-centre mapping.</td></tr>
+  <tr><td>Exam Centre</td><td>Auto-fill / Editable</td><td>Optional</td><td>-</td><td>Auto-filled from batch mapping. Editable by coordinator.</td></tr>
+  <tr><td>Exam Centre Verification Needed</td><td>Checkbox</td><td>Optional</td><td>-</td><td>If checked AND exam is Reserved: tentative schedule sent with MS Forms link. If unchecked AND reserved: tentative schedule sent WITHOUT MS Forms link.</td></tr>
+  <tr><td>Remarks</td><td>Text Area</td><td>Optional</td><td>200</td><td></td></tr>
+</table>
+
+<div class="callout info"><strong>Special Batch:</strong> Students without a specified batch are considered "Special Batch" students. The system can schedule exams for extra students only if needed.</div>
+
+<!-- RESERVE VS COMPLETE FLOW -->
+<h3>3.5 Reserve vs Complete Flow (SRS 2.6.1-2.6.2)</h3>
+
+<h4>Reserve Flow (Tentative Scheduling)</h4>
+<div class="flow">
+  <span class="step">Coordinator fills form</span><span class="arrow">&#8594;</span>
+  <span class="step">Clicks Reserve</span><span class="arrow">&#8594;</span>
+  <span class="step">Tentative calendar item created</span><span class="arrow">&#8594;</span>
+  <span class="step">1st notification sent to students</span><span class="arrow">&#8594;</span>
+  <span class="step">Faculty notification sent</span>
+</div>
+<table class="compact">
+  <tr><th>Action</th><th>Details</th></tr>
+  <tr><td>Calendar Item</td><td>Tentative Outlook calendar item created for ALL selected students, ALL assigned faculty members, AND the logged-in user</td></tr>
+  <tr><td>Student Email</td><td>Subject: "Upcoming Examination - [Course Name] [Unit Code]". Body includes: exam date, time, comment section text, and Exam Centre Verification URL (MS Forms link)</td></tr>
+  <tr><td>Faculty Email</td><td>Subject: "Upcoming Examination - [Course Name] [Unit Code]". Body includes: exam date and time</td></tr>
+  <tr><td>Editability</td><td>User can reopen and change the date/time. Editing remains available until Complete.</td></tr>
+</table>
+
+<h4>Complete Flow (Finalized Scheduling)</h4>
+<div class="flow">
+  <span class="step">Coordinator fills form (or reopens reserved)</span><span class="arrow">&#8594;</span>
+  <span class="step">Clicks Complete</span><span class="arrow">&#8594;</span>
+  <span class="step">Finalized calendar item created</span><span class="arrow">&#8594;</span>
+  <span class="step">Finalized notification to students</span><span class="arrow">&#8594;</span>
+  <span class="step">Faculty notification</span><span class="arrow">&#8594;</span>
+  <span class="step highlight">Paper Setting task auto-created</span>
+</div>
+<table class="compact">
+  <tr><th>Action</th><th>Details</th></tr>
+  <tr><td>Calendar Item</td><td>Finalized Outlook calendar item for all students + faculty + logged-in user. Title must include: Course, Batch, Unit, Exam Type, Subject Code.</td></tr>
+  <tr><td>Student Email</td><td>Subject: "Confirmed Exam Centre - [Course Name] [Exam Code]". Body: Exam Type, Course/Unit, Date &amp; Time, Venue.</td></tr>
+  <tr><td>Faculty Email</td><td>Confirmed Date &amp; Time details sent.</td></tr>
+  <tr><td>Direct Complete (no Reserve)</td><td>Exam centre verification process is BYPASSED. Centre details collected from batch-centre mapping table. Notified as finalized centre.</td></tr>
+  <tr><td>Editability</td><td>After Complete, editing is DISABLED.</td></tr>
+  <tr><td>Paper Setting Task</td><td>Auto-created for Open/Closed Book and VIVA types only. Appears in Paper Setter's "My Tasks" panel. If multiple paper setters, all receive the task but only the first to act claims it.</td></tr>
+</table>
+
+<!-- EXAM CENTRE VERIFICATION -->
+<h3>3.6 Exam Centre Verification Process (SRS 2.13, pp.51-53)</h3>
+<p>Applies ONLY to Open/Closed Book Exams and VIVA. Does NOT apply to Other Assessments.</p>
+
+<div class="flow">
+  <span class="step">Reserve email sent with verification URL</span><span class="arrow">&#8594;</span>
+  <span class="step">Students submit preferred centre</span><span class="arrow">&#8594;</span>
+  <span class="step">Coordinator views batch-wise responses</span><span class="arrow">&#8594;</span>
+  <span class="step">Coordinator confirms and publishes</span><span class="arrow">&#8594;</span>
+  <span class="step highlight">Finalized centre email sent to students</span>
+</div>
+
+<h4>Verification Screen Behavior</h4>
 <ul>
-  <li>Auto-create Paper Setting task for Open/Closed Book and VIVA</li>
-  <li>Schedule Hangfire reminders: paper setting (2 weeks before), mark submission (1 week after), assessment sharing (5 days after)</li>
-  <li>Create finalized Outlook calendar items for all students and faculty</li>
-  <li>Send notification emails to all students and faculty</li>
+  <li>Coordinator sees ONLY received responses at the time (incremental process - can be done in batches as responses come in)</li>
+  <li>Coordinator can <strong>edit the venue</strong> if the confirm checkbox is NOT clicked for that student</li>
+  <li>Coordinator can <strong>view payment history</strong> for each student during confirmation</li>
+  <li>Filtering by <strong>Exam Code</strong> or <strong>Batch</strong></li>
+  <li>Based on selected <strong>date and time range</strong>, only relevant batch and exam code details shown in dropdowns</li>
+  <li><strong>"Select All Batch"</strong> option available</li>
+  <li><strong>Special Batch category</strong> used to view extra students' details when no batch was selected during scheduling</li>
 </ul>
 
-<h3>Key Rules</h3>
+<h4>Default Centre Assignment Rules</h4>
+<div class="callout warning">
+<strong>Non-responding students:</strong> If a student does not submit their preferred centre, their <strong>default exam location</strong> is used. The default is determined by the <strong>prefix of the Student ID</strong> (mapped to a centre). If the student has <strong>no specified batch</strong>, the <strong>Colombo Exam Centre</strong> is assigned as default.
+</div>
+
+<h4>Post-Publish Editing</h4>
+<div class="callout danger">
+<strong>After publishing, the Exam Centre can still be edited.</strong> However, if edited post-publish, a notification must be sent to BOTH the <strong>Director of Examination</strong> AND the affected <strong>students</strong>.
+</div>
+
+<h4>Payment History View (SRS 2.13.1)</h4>
+<table class="compact">
+  <tr><th>Field</th><th>Type</th><th>Source</th></tr>
+  <tr><td>Student ID</td><td>Auto-fill</td><td>System</td></tr>
+  <tr><td>PI Number</td><td>Auto-fill</td><td>ERP-CRM</td></tr>
+  <tr><td>Description</td><td>Auto-fill</td><td>ERP</td></tr>
+  <tr><td>Total Amount</td><td>Auto-fill</td><td>ERP</td></tr>
+  <tr><td>Outstanding Amount</td><td>Auto-fill</td><td>ERP</td></tr>
+</table>
+
+<!-- PENDING ASSESSMENTS -->
+<h3>3.7 Pending Assessments View (SRS 2.14, pp.53-54)</h3>
+<p>Dashboard view showing all scheduled but not yet completed assessments. This is where the coordinator publishes pending exam centre verifications.</p>
+
+<h4>Grid Specifications</h4>
+<table>
+  <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+  <tr><td>Exam Code</td><td>Auto-fill</td><td></td></tr>
+  <tr><td>Faculty</td><td>Auto-fill</td><td></td></tr>
+  <tr><td>Course</td><td>Auto-fill</td><td></td></tr>
+  <tr><td>Batch</td><td>Auto-fill</td><td>Separate row per batch even if multi-batch exam</td></tr>
+  <tr><td>Medium</td><td>Auto-fill</td><td>Values from ERP</td></tr>
+  <tr><td>Units</td><td>Auto-fill</td><td>Multiple units comma-separated in a single row</td></tr>
+  <tr><td>Date</td><td>Auto-fill</td><td></td></tr>
+  <tr><td>Start Time</td><td>Auto-fill</td><td></td></tr>
+  <tr><td>End Time</td><td>Auto-fill</td><td></td></tr>
+  <tr><td>Days Remaining</td><td>Auto-calculated</td><td>Formula: Scheduled Date - Current Date</td></tr>
+  <tr><td>Reconfirmation / Publish</td><td>Button</td><td><strong>GREEN (Active):</strong> Ready to publish - click to send notifications. <strong>GRAY (Disabled):</strong> Not ready. Upon clicking (green), email notification sent to students with confirmed location, date, time. Assessment scheduling status changes to Completed.</td></tr>
+</table>
+
+<h4>Grid Features</h4>
 <ul>
-  <li>Max 250 extra students per exam (from Active Directory)</li>
-  <li>No batch selected = students are "Special Batch"</li>
-  <li>After Complete, editing is disabled</li>
-  <li>If Paper Setter = "Question Bank", no notification and no payment calculation</li>
-  <li>All users need O365 accounts for calendar items</li>
-  <li>Non-responding students get default centre (from Student ID prefix; no prefix = Colombo)</li>
+  <li><strong>Filters:</strong> Exam Code, Course, Batch, Date, Time, Remaining Days</li>
+  <li><strong>Grouping:</strong> Available on each column</li>
+  <li>If any pending verifications exist, they appear here for the coordinator to publish</li>
 </ul>
+
+<!-- EMAIL NOTIFICATIONS -->
+<h3>3.8 Email Notifications Triggered by Scheduling</h3>
+<table>
+  <tr><th>#</th><th>Trigger</th><th>Recipients</th><th>Subject</th><th>Body Content</th></tr>
+  <tr><td>1</td><td>Reserve (to Students)</td><td>All students in selected batches + extra students</td><td>Upcoming Examination - [Course Name] [Unit Code]</td><td>Exam Type, Course, Unit, Date, Start/End Time, Venue: "Verification to be received", Exam Centre Verification URL, Comment Section text</td></tr>
+  <tr><td>2</td><td>Complete (to Students)</td><td>All students in selected batches + extra students</td><td>Confirmed Exam Centre - [Course Name] [Exam Code]</td><td>Exam Type, Course/Unit, Date &amp; Time, Finalized Centre</td></tr>
+  <tr><td>3</td><td>Reserve (to Faculty)</td><td>All assigned faculty (Paper Setter, Examiner, Moderator, Supervisor, Invigilator, VIVA Examiner)</td><td>Upcoming Examination - [Course Name] [Unit Code]</td><td>Date, Start/End Time</td></tr>
+  <tr><td>4</td><td>Complete (to Faculty)</td><td>All assigned faculty</td><td>Confirmed Exam Centre - [Course Name] [Exam Code]</td><td>Exam Type, Course/Unit, Date &amp; Time</td></tr>
+  <tr><td>5</td><td>Centre Published</td><td>Students with published centres</td><td>Confirmed Exam Centre</td><td>Confirmed location, date, time</td></tr>
+  <tr><td>6</td><td>Centre Edited Post-Publish</td><td>Affected students + Director Examination</td><td>Exam Centre Update</td><td>Updated centre details</td></tr>
+</table>
+
+<!-- CALENDAR ITEMS -->
+<h3>3.9 Outlook Calendar Item Specifications</h3>
+<table>
+  <tr><th>Aspect</th><th>Reserve</th><th>Complete</th></tr>
+  <tr><td>Status</td><td>Tentative</td><td>Finalized</td></tr>
+  <tr><td>Title</td><td>Course, Exam Type</td><td>Course, Batch, Unit, Exam Type, Subject Code</td></tr>
+  <tr><td>Recipients</td><td colspan="2">All selected students + All assigned faculty members + Logged-in user (individual calendars updated)</td></tr>
+  <tr><td>Pre-requisite</td><td colspan="2">All students and faculty members must have O365 accounts</td></tr>
+  <tr><td>On Reserve</td><td>Created as tentative. Can be edited.</td><td>-</td></tr>
+  <tr><td>On Complete</td><td>-</td><td>Created or updated from tentative to finalized. Not editable after.</td></tr>
+</table>
+
+<!-- POST-COMPLETION -->
+<h3>3.10 Post-Completion Triggers</h3>
+<table>
+  <tr><th>Trigger</th><th>Condition</th><th>Action</th></tr>
+  <tr><td>Paper Setting Task Creation</td><td>Open/Closed Book and VIVA only</td><td>New task created in Paper Setter's "My Tasks" panel. If multiple paper setters, all receive task - first to act claims it.</td></tr>
+  <tr><td>Paper Setting Reminder</td><td>Paper not finalized</td><td>Hangfire job sends reminder 2 weeks before exam to Paper Setter + Manager Examination.</td></tr>
+  <tr><td>Mark Submission Reminder</td><td>Marks not submitted</td><td>Hangfire job sends reminder 1 week after exam. Due date = 21 days after exam.</td></tr>
+  <tr><td>Assessment Sharing Reminder</td><td>Assessment not shared</td><td>Hangfire job sends reminder 5 days after exam to Exam Coordinator.</td></tr>
+  <tr><td>Invigilator/Supervisor Payment</td><td>Exam completed</td><td>Invigilator and Supervisor payments notified to Finance. Formula: <span class="badge-blocked">PENDING</span></td></tr>
+</table>
+
+<!-- BUSINESS RULES -->
+<h3>3.11 Business Rules Summary</h3>
+<table>
+  <tr><th>Rule</th><th>Details</th><th>SRS Reference</th></tr>
+  <tr><td>Course Registration</td><td>A student can register for different courses at any given time but CANNOT register for the same course multiple times. A PI number is created in CRM upon enrollment.</td><td>p.43 note</td></tr>
+  <tr><td>Special Batch</td><td>Students without a specified batch are considered "Special Batch" students.</td><td>p.43, 49</td></tr>
+  <tr><td>Extra Students Only</td><td>The user can schedule exams ONLY for extra students if needed (no batch required).</td><td>p.43 note</td></tr>
+  <tr><td>Direct Complete Bypass</td><td>Exam centre verification process is bypassed when completing directly without Reserve. Centre from batch-centre mapping used.</td><td>p.44 note</td></tr>
+  <tr><td>Post-Complete Lock</td><td>After Complete, editing is disabled. Reserve allows reopening and changing.</td><td>p.43</td></tr>
+  <tr><td>Question Bank Exception</td><td>If Paper Setter = "Question Bank", no notification and no payment calculation is done.</td><td>p.41</td></tr>
+  <tr><td>Max Extra Students</td><td>Maximum 250 extra students can be added per exam.</td><td>p.42, 44</td></tr>
+  <tr><td>O365 Requirement</td><td>All students and faculty must have O365 accounts for calendar item creation.</td><td>p.9, 12</td></tr>
+  <tr><td>No Per-Student Duration</td><td>System does NOT manage individualized exam time durations per student. Standard duration used.</td><td>p.49</td></tr>
+  <tr><td>Batch Notification</td><td>Upon creating a calendar item, ALL students in the course and batch must be notified.</td><td>p.43</td></tr>
+  <tr><td>Confirmation on No Batch</td><td>If submitting (Complete or Reserve) without selecting a batch, a confirmation message must be shown.</td><td>p.41, 47</td></tr>
+  <tr><td>Default Centre Fallback</td><td>Non-responding students get default centre from Student ID prefix. No prefix = Colombo.</td><td>p.10</td></tr>
+  <tr><td>Post-Publish Centre Edit</td><td>Centre can be edited after publishing but Director Examination and students must be notified.</td><td>p.52</td></tr>
+</table>
+
+<!-- DATA DEPENDENCIES -->
+<h3>3.12 Data Dependencies (External Systems)</h3>
+<table>
+  <tr><th>Data</th><th>Source System</th><th>Used In</th><th>Status</th></tr>
+  <tr><td>Faculty list</td><td>ERP-BC</td><td>Faculty dropdown</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+  <tr><td>Course list</td><td>ERP-BC</td><td>Course searchable dropdown</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+  <tr><td>Batch list (excluding inactive)</td><td>ERP-BC</td><td>Batch searchable dropdown + centre mapping</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+  <tr><td>Unit list</td><td>ERP-BC</td><td>Unit multi-select dropdown</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+  <tr><td>Student enrollment + PI</td><td>ERP-CRM</td><td>Student lookup, PI numbers</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+  <tr><td>Student search</td><td>Active Directory</td><td>Extra Students popup</td><td><span class="badge-blocked">ACCESS PENDING</span></td></tr>
+  <tr><td>Faculty profiles</td><td>Admin Config (Module 9)</td><td>Paper Setter, Examiner, Moderator, Invigilator, Supervisor, VIVA Examiner dropdowns</td><td><span class="badge-available">Internal</span></td></tr>
+  <tr><td>Batch-centre mapping</td><td>Backend mapping table</td><td>Default exam centre for direct Complete</td><td><span class="badge-available">Internal</span></td></tr>
+  <tr><td>Student ID prefix-centre mapping</td><td>Backend mapping table</td><td>Default centre for non-responding students</td><td><span class="badge-available">Internal</span></td></tr>
+  <tr><td>Payment history</td><td>ERP-BC / CRM</td><td>Payment history view during centre verification</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+  <tr><td>Medium (language)</td><td>ERP</td><td>Pending assessments grid</td><td><span class="badge-blocked">API PENDING</span></td></tr>
+</table>
 </section>
 
 <section id="module-2">
