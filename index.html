@@ -246,6 +246,116 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
   table { page-break-inside: avoid; }
   .card { break-inside: avoid; }
 }
+
+/* DIAGRAMS */
+.diagram-container {
+  background: white; border: 1px solid var(--gray-200); border-radius: 12px;
+  padding: 32px; margin: 24px 0; overflow-x: auto;
+}
+.diagram-container h4 {
+  text-align: center; margin: 0 0 24px; color: var(--gray-600);
+  font-size: 14px; text-transform: uppercase; letter-spacing: 1px;
+}
+
+/* Generic diagram nodes */
+.d-node {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 16px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  text-align: center; line-height: 1.3; border: 2px solid;
+  min-width: 100px; position: relative;
+}
+.d-node.primary { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+.d-node.accent { background: var(--accent-light); border-color: var(--accent); color: #065f46; }
+.d-node.warning { background: var(--warning-light); border-color: var(--warning); color: #92400e; }
+.d-node.danger { background: var(--danger-light); border-color: var(--danger); color: #991b1b; }
+.d-node.neutral { background: var(--gray-100); border-color: var(--gray-300); color: var(--gray-700); }
+.d-node.dark { background: var(--gray-800); border-color: var(--gray-900); color: white; }
+
+/* Architecture boxes */
+.arch-row { display: flex; gap: 12px; margin: 8px 0; flex-wrap: wrap; }
+.arch-box {
+  flex: 1; min-width: 180px; padding: 16px; border-radius: 8px;
+  border: 2px solid; font-size: 13px;
+}
+.arch-box h5 { margin: 0 0 8px; font-size: 14px; }
+.arch-box ul { margin: 4px 0 0 16px; padding: 0; }
+.arch-box li { font-size: 12px; margin-bottom: 2px; }
+.arch-box.t1 { background: #dbeafe; border-color: #3b82f6; }
+.arch-box.t2 { background: #ede9fe; border-color: #8b5cf6; }
+.arch-box.t3 { background: #d1fae5; border-color: #10b981; }
+.arch-box.shared { background: #fef3c7; border-color: #f59e0b; }
+
+/* Flow diagram */
+.flow-diagram { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.flow-diagram .fd-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.flow-diagram .fd-arrow {
+  width: 2px; height: 28px; background: var(--gray-400); position: relative; margin: 0 auto;
+}
+.flow-diagram .fd-arrow::after {
+  content: ''; position: absolute; bottom: -1px; left: -4px;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 6px solid var(--gray-400);
+}
+.flow-diagram .fd-arrow-right {
+  width: 28px; height: 2px; background: var(--gray-400); position: relative;
+}
+.flow-diagram .fd-arrow-right::after {
+  content: ''; position: absolute; right: -1px; top: -4px;
+  border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  border-left: 6px solid var(--gray-400);
+}
+.flow-diagram .fd-branch { display: flex; gap: 24px; justify-content: center; }
+.flow-diagram .fd-branch-line {
+  width: 100px; height: 2px; background: var(--gray-300); margin-top: 14px;
+}
+
+/* System context diagram */
+.ctx-diagram { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ctx-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.ctx-system {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white; padding: 20px 32px; border-radius: 12px; text-align: center;
+  font-weight: 700; font-size: 16px; box-shadow: 0 4px 12px rgba(26,86,219,0.3);
+  min-width: 280px;
+}
+.ctx-system small { display: block; font-weight: 400; font-size: 11px; opacity: 0.8; margin-top: 4px; }
+.ctx-ext {
+  padding: 12px 16px; border-radius: 8px; text-align: center; font-size: 12px;
+  font-weight: 600; border: 2px dashed; min-width: 120px;
+}
+.ctx-ext.pending { border-color: var(--danger); color: var(--danger); background: var(--danger-light); }
+.ctx-ext.partial { border-color: var(--warning); color: var(--warning); background: var(--warning-light); }
+.ctx-ext.ready { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.ctx-ext small { display: block; font-weight: 400; font-size: 10px; margin-top: 2px; }
+.ctx-person {
+  padding: 10px 14px; border-radius: 8px; text-align: center; font-size: 11px;
+  font-weight: 600; background: var(--primary-light); color: var(--primary-dark);
+  border: 1px solid var(--primary); min-width: 90px;
+}
+.ctx-arrows {
+  display: flex; gap: 8px; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--gray-400); padding: 4px 0;
+}
+.ctx-arrows .arr-line { flex: 1; height: 1px; background: var(--gray-300); max-width: 60px; }
+
+/* Dependency graph */
+.dep-phase {
+  display: flex; align-items: stretch; margin: 6px 0; border-radius: 8px; overflow: hidden;
+}
+.dep-phase-label {
+  width: 100px; flex-shrink: 0; padding: 12px 10px; color: white;
+  font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center;
+  text-align: center; line-height: 1.2;
+}
+.dep-phase-modules {
+  flex: 1; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px;
+  background: white; border: 1px solid var(--gray-200); border-left: none;
+  align-items: center;
+}
+.dep-module {
+  padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  background: var(--gray-100); color: var(--gray-700); border: 1px solid var(--gray-200);
+}
 </style>
 </head>
 <body>
@@ -359,6 +469,55 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
 <!-- ===== 2. SYSTEM CONTEXT ===== -->
 <section id="system-context">
 <h2>2. System Context &amp; Goals</h2>
+
+<!-- SYSTEM CONTEXT DIAGRAM -->
+<div class="diagram-container">
+<h4>System Context Diagram</h4>
+<div class="ctx-diagram">
+
+  <div class="ctx-row">
+    <div class="ctx-person">Exam<br>Coordinator</div>
+    <div class="ctx-person">Paper<br>Setter</div>
+    <div class="ctx-person">Examiner /<br>Marker</div>
+    <div class="ctx-person">Moderator</div>
+    <div class="ctx-person">Supervisor /<br>Invigilator</div>
+    <div class="ctx-person">Manager<br>Examination</div>
+    <div class="ctx-person">Director<br>PAA</div>
+    <div class="ctx-person">Director<br>Examination</div>
+    <div class="ctx-person">System<br>Admin</div>
+    <div class="ctx-person" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;">Students</div>
+  </div>
+
+  <div class="ctx-arrows">
+    <span class="arr-line"></span>HTTPS / OAuth 2.0<span class="arr-line"></span>
+  </div>
+
+  <div class="ctx-system">
+    CIPM Examination Management System
+    <small>Manages the full examination lifecycle: scheduling, paper setting, marking, grading, certificates, graduation</small>
+  </div>
+
+  <div class="ctx-arrows">
+    <span class="arr-line"></span>REST APIs / Graph API / SMTP<span class="arr-line"></span>
+  </div>
+
+  <div class="ctx-row">
+    <div class="ctx-ext pending">ERP - BC<small>Courses, Batches,<br>Faculty, Payments</small></div>
+    <div class="ctx-ext pending">ERP - CRM<small>Student Enrollment,<br>PI Numbers</small></div>
+    <div class="ctx-ext partial">Moodle LMS<small>Retrieve Marks,<br>Publish Results</small></div>
+    <div class="ctx-ext pending">Microsoft 365<small>Outlook Calendar<br>Items</small></div>
+    <div class="ctx-ext pending">Active Directory<small>Student Lookup</small></div>
+    <div class="ctx-ext ready">Email Service<small>SMTP / SendGrid<br>Bulk Notifications</small></div>
+    <div class="ctx-ext pending">Azure AD<small>Staff + Student<br>Auth Tenants</small></div>
+  </div>
+
+  <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--gray-500);">
+    <span><span class="ctx-ext pending" style="display:inline;padding:2px 8px;font-size:10px;">Red</span> = API Pending</span>
+    <span><span class="ctx-ext partial" style="display:inline;padding:2px 8px;font-size:10px;">Amber</span> = Docs Available, Creds Pending</span>
+    <span><span class="ctx-ext ready" style="display:inline;padding:2px 8px;font-size:10px;">Green</span> = Available</span>
+  </div>
+</div>
+</div>
 
 <h3>User Groups</h3>
 <table>
@@ -523,7 +682,108 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
 <div class="callout info"><strong>Special Batch:</strong> Students without a specified batch are considered "Special Batch" students. The system can schedule exams for extra students only if needed.</div>
 
 <!-- RESERVE VS COMPLETE FLOW -->
-<h3>3.5 Reserve vs Complete Flow (SRS 2.6.1-2.6.2)</h3>
+<!-- SCHEDULING PROCESS FLOW DIAGRAM -->
+<h3>3.5 Exam Scheduling Process Flow</h3>
+<div class="diagram-container">
+<h4>Open/Closed Book &amp; VIVA - End-to-End Scheduling Flow</h4>
+<div class="flow-diagram">
+
+  <div class="fd-row">
+    <div class="d-node dark" style="border-radius:50%;min-width:40px;padding:12px;font-size:11px;">START</div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div class="fd-row">
+    <div class="d-node neutral">ERP-CRM<br>Student Enrollment</div>
+    <div class="flow-diagram"><div class="fd-arrow-right"></div></div>
+    <div class="d-node neutral">ERP-BC<br>Faculty, Course,<br>Batch Data Sync</div>
+    <div class="flow-diagram"><div class="fd-arrow-right"></div></div>
+    <div class="d-node primary">Exam Coordinator<br>Opens Scheduling Form</div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div class="fd-row">
+    <div class="d-node primary">Select Exam Type<br><small>Open/Closed Book | VIVA | Other</small></div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div class="fd-row">
+    <div class="d-node primary">Fill Required Fields<br><small>Faculty, Course, Batch, Units,<br>Paper Setter, Examiner, Moderator,<br>Invigilator, Date, Time, Venue</small></div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div class="fd-row">
+    <div class="d-node warning" style="border-radius:50% / 40%;padding:14px 20px;">Reserve<br>or Complete?</div>
+  </div>
+
+  <div style="display:flex;gap:80px;margin-top:8px;">
+    <!-- RESERVE BRANCH -->
+    <div class="flow-diagram" style="align-items:center;">
+      <div style="font-size:11px;color:var(--gray-500);margin-bottom:4px;">RESERVE</div>
+      <div class="fd-arrow"></div>
+      <div class="d-node warning">Save as Reserved<br><small>Status = Reserved</small></div>
+      <div class="fd-arrow"></div>
+      <div class="d-node neutral">Create Tentative<br>Outlook Calendar</div>
+      <div class="fd-arrow"></div>
+      <div class="d-node neutral">Send 1st Email<br><small>to Students + Faculty<br>with Centre Verification URL</small></div>
+      <div class="fd-arrow"></div>
+      <div class="d-node primary">Students Submit<br>Preferred Exam Centre<br><small>via URL</small></div>
+      <div class="fd-arrow"></div>
+      <div class="d-node primary">Coordinator Verifies<br>Centres Batch-wise<br><small>Edit venue, View payments</small></div>
+      <div class="fd-arrow"></div>
+      <div class="d-node primary">Publish Verified List<br><small>Non-responders get<br>default centre</small></div>
+      <div class="fd-arrow"></div>
+      <div class="d-node accent">Complete Schedule</div>
+    </div>
+
+    <!-- DIRECT COMPLETE BRANCH -->
+    <div class="flow-diagram" style="align-items:center;">
+      <div style="font-size:11px;color:var(--gray-500);margin-bottom:4px;">DIRECT COMPLETE</div>
+      <div class="fd-arrow"></div>
+      <div class="d-node accent">Save as Completed<br><small>Centre from batch mapping<br>Verification BYPASSED</small></div>
+    </div>
+  </div>
+
+  <div class="fd-arrow" style="margin-top:12px;"></div>
+
+  <div class="fd-row">
+    <div class="d-node accent" style="font-size:13px;">Finalized Outlook Calendar Created<br><small>Title: Course, Batch, Unit, Exam Type, Subject Code</small></div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div class="fd-row">
+    <div class="d-node accent">Send Finalized Email<br><small>to Students + Faculty<br>Date, Time, Venue confirmed</small></div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div style="display:flex;gap:16px;justify-content:center;">
+    <div class="d-node primary">Auto-create<br>Paper Setting Task<br><small>Open/Closed + VIVA only</small></div>
+    <div class="d-node neutral">Schedule Reminders<br><small>Paper: 2 wks before<br>Marks: 1 wk after<br>Sharing: 5 days after</small></div>
+    <div class="d-node neutral">Add to Pending<br>Assessments Dashboard</div>
+  </div>
+
+</div>
+</div>
+
+<!-- OTHER ASSESSMENT FLOW -->
+<div class="diagram-container">
+<h4>Other Assessments - Simplified Flow (No Reserve, No Centre Verification)</h4>
+<div class="flow-diagram">
+  <div class="fd-row">
+    <div class="d-node dark" style="border-radius:50%;min-width:40px;padding:12px;font-size:11px;">START</div>
+    <div class="fd-arrow-right"></div>
+    <div class="d-node primary">Select Assessment Type<br><small>Presentation | Assignment |<br>Case Study | Report |<br>Research Project | MCQ</small></div>
+    <div class="fd-arrow-right"></div>
+    <div class="d-node primary">Fill Fields<br><small>Faculty, Course, Batch, Units,<br>Examiner, Paper Setter, Date, Time</small></div>
+    <div class="fd-arrow-right"></div>
+    <div class="d-node accent">Complete<br><small>Calendar + Email sent</small></div>
+    <div class="fd-arrow-right"></div>
+    <div class="d-node primary">Paper Setting<br>Task Created</div>
+  </div>
+</div>
+</div>
+
+<h3>3.5a Reserve vs Complete Detail (SRS 2.6.1-2.6.2)</h3>
 
 <h4>Reserve Flow (Tentative Scheduling)</h4>
 <div class="flow">
@@ -732,15 +992,74 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
 <p><strong>SRS Sections:</strong> 2.8-2.8.3, 2.19-2.24 &nbsp;|&nbsp; <strong>Actors:</strong> Exam Coordinator, Examiner, Moderator, Manager Examination, Director PAA</p>
 
 <h3>Full Approval Chain (10 Steps)</h3>
-<div class="flow">
-  <span class="step">Share Assessment</span><span class="arrow">&#8594;</span>
-  <span class="step">Examiner Marks</span><span class="arrow">&#8594;</span>
-  <span class="step">Coordinator Verify</span><span class="arrow">&#8594;</span>
-  <span class="step">Moderator Review</span><span class="arrow">&#8594;</span>
-  <span class="step">Coordinator Verify</span><span class="arrow">&#8594;</span>
-  <span class="step">Manager Approve</span><span class="arrow">&#8594;</span>
-  <span class="step">Director Final Approve</span><span class="arrow">&#8594;</span>
-  <span class="step highlight">Publish to LMS</span>
+
+<!-- MARKING APPROVAL CHAIN DIAGRAM -->
+<div class="diagram-container">
+<h4>Assessment Marking &amp; Moderation - Full Approval Chain</h4>
+<div class="flow-diagram">
+
+  <div class="fd-row">
+    <div class="d-node primary">Exam Coordinator<br>marks Assessment<br>as SHARED<br><small>within 5 days of exam</small></div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div class="fd-row">
+    <div class="d-node primary">Examiner submits Marks<br><small>Excel upload or manual entry<br>Due: 21 days after exam</small></div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div class="fd-row">
+    <div class="d-node warning" style="border-radius:50% / 40%;padding:14px;">Coordinator<br>Verification #1</div>
+  </div>
+
+  <div style="display:flex;gap:60px;margin-top:6px;">
+    <div class="flow-diagram">
+      <div style="font-size:11px;color:var(--accent);">VERIFIED</div>
+      <div class="fd-arrow"></div>
+      <div class="d-node primary">Moderator<br>Reviews &amp; Moderates<br><small>Enters moderated marks<br>+ remarks</small></div>
+    </div>
+    <div class="flow-diagram">
+      <div style="font-size:11px;color:var(--danger);">NOT VERIFIED</div>
+      <div class="fd-arrow"></div>
+      <div class="d-node danger">Returned to<br>Examiner<br><small>for amendments</small></div>
+    </div>
+  </div>
+  <div class="fd-arrow" style="margin-top:8px;"></div>
+
+  <div class="fd-row">
+    <div class="d-node warning" style="border-radius:50% / 40%;padding:14px;">Coordinator<br>Verification #2</div>
+  </div>
+
+  <div style="display:flex;gap:60px;margin-top:6px;">
+    <div class="flow-diagram">
+      <div style="font-size:11px;color:var(--accent);">VERIFIED</div>
+      <div class="fd-arrow"></div>
+      <div class="d-node primary">Manager Examination<br>Approval<br><small>Approve or Reject<br>(remarks mandatory on reject)</small></div>
+    </div>
+    <div class="flow-diagram">
+      <div style="font-size:11px;color:var(--danger);">NOT VERIFIED</div>
+      <div class="fd-arrow"></div>
+      <div class="d-node danger">Returned to<br>Moderator</div>
+    </div>
+  </div>
+  <div class="fd-arrow" style="margin-top:8px;"></div>
+
+  <div class="fd-row">
+    <div class="d-node primary">Director PAA<br>Final Approval<br><small>Approve or Reject<br>(remarks mandatory on reject)</small></div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div class="fd-row">
+    <div class="d-node accent">Auto Grade Calculation</div>
+    <div class="fd-arrow-right"></div>
+    <div class="d-node accent" style="font-size:13px;padding:14px 24px;">PUBLISH TO LMS<br><small>Batch, Student ID, Exam Code,<br>Course, Unit, Marks, Grade</small></div>
+  </div>
+
+  <div style="margin-top:16px;padding:12px 20px;background:var(--danger-light);border-radius:8px;border:1px solid #fca5a5;font-size:12px;max-width:500px;">
+    <strong style="color:var(--danger);">On Rejection (Manager or Director):</strong> Request forwarded to Exam Coordinator who reassigns to a different Marker or Moderator. Original marker excluded for re-corrections.
+  </div>
+
+</div>
 </div>
 
 <div class="callout danger"><strong>Rejection at any level</strong> requires mandatory remarks. Rejected requests are reassigned by Coordinator to a different marker or moderator.</div>
@@ -784,12 +1103,31 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
 <div class="callout warning"><strong>Automatic Capping:</strong> Re-sit/Retake students and Late Submission students are automatically capped at OP (General Pass) regardless of actual marks.</div>
 
 <h3>Approval &amp; Publish</h3>
-<div class="flow">
-  <span class="step">All Assessments Complete</span><span class="arrow">&#8594;</span>
-  <span class="step">Coordinator Verify (may edit marks)</span><span class="arrow">&#8594;</span>
-  <span class="step">Manager Approve</span><span class="arrow">&#8594;</span>
-  <span class="step">Director Final Approve</span><span class="arrow">&#8594;</span>
-  <span class="step highlight">Publish to LMS</span>
+
+<!-- FINAL GRADING FLOW DIAGRAM -->
+<div class="diagram-container">
+<h4>Final Grading Workflow</h4>
+<div class="flow-diagram">
+  <div class="fd-row">
+    <div class="d-node neutral">All Assessments for<br>Batch + Course<br>COMPLETED</div>
+    <div class="fd-arrow-right"></div>
+    <div class="d-node primary">System auto-calculates<br>Final Grade = SUM(Mark x Weightage)<br><small>Re-sit/Late capped at OP</small></div>
+    <div class="fd-arrow-right"></div>
+    <div class="d-node primary">Coordinator<br>Verify<br><small>May edit marks</small></div>
+  </div>
+  <div class="fd-arrow"></div>
+  <div class="fd-row">
+    <div class="d-node primary">Manager<br>Examination<br>Approve</div>
+    <div class="fd-arrow-right"></div>
+    <div class="d-node primary">Director PAA<br>Final Approve</div>
+    <div class="fd-arrow-right"></div>
+    <div class="d-node accent" style="font-size:13px;">PUBLISH TO LMS<br><small>Batch, Student ID, Course,<br>Unit, Grade Level, GPA</small></div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:16px;justify-content:center;">
+    <div class="d-node danger" style="font-size:11px;">On Reject: Returned to<br>Coordinator for amendments</div>
+    <div class="d-node accent" style="font-size:11px;">On Publish: Triggers<br>Certificate Eligibility (M5)</div>
+  </div>
+</div>
 </div>
 
 <p><strong>LMS Publish Parameters:</strong> Batch, Student ID, Course, Unit, Grade Level, GPA</p>
@@ -922,6 +1260,90 @@ section { scroll-margin-top: calc(var(--header-height) + 16px); }
 
 <h3>Backend: 3-Tier Layered Architecture</h3>
 
+<!-- ARCHITECTURE TIER DIAGRAM -->
+<div class="diagram-container">
+<h4>Backend Layer Architecture</h4>
+
+<div style="max-width:700px;margin:0 auto;">
+  <div class="arch-box t1" style="margin-bottom:4px;">
+    <h5 style="color:#1e40af;">TIER 1 - Presentation Layer &nbsp; <code style="font-size:11px;background:#93c5fd;">CIPM.ExamManagement.API</code></h5>
+    <div class="arch-row">
+      <div style="flex:1;">
+        <ul>
+          <li>ASP.NET Core Web API Controllers (thin - route, validate, delegate)</li>
+          <li>Request/Response DTOs (C# record types)</li>
+          <li>FluentValidation input validators</li>
+        </ul>
+      </div>
+      <div style="flex:1;">
+        <ul>
+          <li>Middleware: Exception Handling, Tenant Resolution, Audit</li>
+          <li>Swagger / OpenAPI auto-generated docs</li>
+          <li>CORS + Auth middleware (JWT)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;color:var(--gray-400);font-size:20px;margin:2px 0;">&#8595; calls service interfaces &#8595;</div>
+
+  <div class="arch-box t2" style="margin-bottom:4px;">
+    <h5 style="color:#6d28d9;">TIER 2 - Business Logic Layer &nbsp; <code style="font-size:11px;background:#c4b5fd;">CIPM.ExamManagement.Business</code></h5>
+    <div class="arch-row">
+      <div style="flex:1;">
+        <ul>
+          <li>Service interfaces + implementations</li>
+          <li><strong>ALL business rules live here</strong></li>
+          <li>Grade calculation engine</li>
+          <li>Payment calculation engine</li>
+        </ul>
+      </div>
+      <div style="flex:1;">
+        <ul>
+          <li>Hangfire background jobs (9 jobs)</li>
+          <li>External clients: Moodle, ERP stubs, O365, Email</li>
+          <li>Business validators</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;color:var(--gray-400);font-size:20px;margin:2px 0;">&#8595; calls repository interfaces &#8595;</div>
+
+  <div class="arch-box t3" style="margin-bottom:4px;">
+    <h5 style="color:#065f46;">TIER 3 - Data Access Layer &nbsp; <code style="font-size:11px;background:#a7f3d0;">CIPM.ExamManagement.DataAccess</code></h5>
+    <div class="arch-row">
+      <div style="flex:1;">
+        <ul>
+          <li>Repository interfaces + implementations</li>
+          <li>EF Core entity models (30+ entities)</li>
+        </ul>
+      </div>
+      <div style="flex:1;">
+        <ul>
+          <li>DbContext with Fluent API configurations</li>
+          <li>Migrations. Query logic only - NO business logic.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;color:var(--gray-400);font-size:20px;margin:2px 0;">&#8595; EF Core &#8595;</div>
+
+  <div style="text-align:center;">
+    <div class="d-node dark" style="min-width:300px;">SQL Server Database + File Storage</div>
+  </div>
+
+  <div class="arch-box shared" style="margin-top:16px;">
+    <h5 style="color:#92400e;">Cross-Cutting &nbsp; <code style="font-size:11px;background:#fde68a;">CIPM.ExamManagement.Shared</code></h5>
+    <div class="arch-row">
+      <div style="flex:1;"><ul><li>Constants &amp; Enums</li><li>Helpers (ExamCodeGenerator, GradeCalculator)</li></ul></div>
+      <div style="flex:1;"><ul><li>Custom Exceptions (BusinessRuleException)</li><li>Multi-tenant context (Staff / Student)</li></ul></div>
+    </div>
+  </div>
+</div>
+</div>
+
 <table>
   <tr><th>Tier</th><th>Project</th><th>Responsibility</th></tr>
   <tr><td><strong>Tier 1</strong></td><td>CIPM.ExamManagement.API</td><td>Controllers (thin), DTOs (records), FluentValidation, Middleware (exception, tenant, audit), Swagger</td></tr>
@@ -1029,6 +1451,76 @@ PaymentRecord 1---0..1 PaymentApproval</pre>
 <section id="workflows">
 <h2>16. Workflow State Machines</h2>
 
+<!-- MODULE DEPENDENCY DIAGRAM -->
+<div class="diagram-container">
+<h4>Module Dependency &amp; Build Order</h4>
+
+<div class="dep-phase">
+  <div class="dep-phase-label" style="background:#e65100;">Phase 0<br>Foundation</div>
+  <div class="dep-phase-modules">
+    <div class="dep-module" style="background:#fff3e0;border-color:#e65100;">Auth &amp; Multi-Tenant</div>
+    <div class="dep-module" style="background:#fff3e0;border-color:#e65100;">M9: Admin Config</div>
+    <div class="dep-module" style="background:#fff3e0;border-color:#e65100;">M8: Notifications</div>
+    <div class="dep-module" style="background:#fff3e0;border-color:#e65100;">Audit Trail</div>
+    <div class="dep-module" style="background:#fff3e0;border-color:#e65100;">Shared Components</div>
+  </div>
+</div>
+
+<div style="text-align:center;color:var(--gray-400);font-size:16px;">&#8595;</div>
+
+<div class="dep-phase">
+  <div class="dep-phase-label" style="background:#1565c0;">Phase 1<br>Scheduling</div>
+  <div class="dep-phase-modules">
+    <div class="dep-module" style="background:#e3f2fd;border-color:#1565c0;">M1: Exam &amp; Assessment Scheduling</div>
+    <span style="font-size:11px;color:var(--gray-500);">depends on Admin Config + Auth + Notifications</span>
+  </div>
+</div>
+
+<div style="text-align:center;color:var(--gray-400);font-size:16px;">&#8595;</div>
+
+<div class="dep-phase">
+  <div class="dep-phase-label" style="background:#2e7d32;">Phase 2<br>Paper</div>
+  <div class="dep-phase-modules">
+    <div class="dep-module" style="background:#e8f5e9;border-color:#2e7d32;">M2: Paper Setting</div>
+    <span style="font-size:11px;color:var(--gray-500);">depends on M1 (exam schedule triggers paper setting tasks)</span>
+  </div>
+</div>
+
+<div style="text-align:center;color:var(--gray-400);font-size:16px;">&#8595;</div>
+
+<div class="dep-phase">
+  <div class="dep-phase-label" style="background:#7b1fa2;">Phase 3<br>Marking</div>
+  <div class="dep-phase-modules">
+    <div class="dep-module" style="background:#f3e5f5;border-color:#7b1fa2;">M3: Marking &amp; Moderation</div>
+    <div class="dep-module" style="background:#f3e5f5;border-color:#7b1fa2;">M10: Payments</div>
+    <span style="font-size:11px;color:var(--gray-500);">M3 depends on M1 + M2. M10 depends on M2 + M3.</span>
+  </div>
+</div>
+
+<div style="text-align:center;color:var(--gray-400);font-size:16px;">&#8595;</div>
+
+<div class="dep-phase">
+  <div class="dep-phase-label" style="background:#c62828;">Phase 4<br>Grading</div>
+  <div class="dep-phase-modules">
+    <div class="dep-module" style="background:#ffebee;border-color:#c62828;">M4: Final Grading &amp; Result Publish</div>
+    <span style="font-size:11px;color:var(--gray-500);">depends on M3 (all assessment results) + M9 (weightages)</span>
+  </div>
+</div>
+
+<div style="text-align:center;color:var(--gray-400);font-size:16px;">&#8595;</div>
+
+<div class="dep-phase">
+  <div class="dep-phase-label" style="background:#455a64;">Phase 5<br>Post-Results</div>
+  <div class="dep-phase-modules">
+    <div class="dep-module" style="background:#eceff1;border-color:#455a64;">M5: Certificates</div>
+    <div class="dep-module" style="background:#eceff1;border-color:#455a64;">M6: Exam Requests</div>
+    <div class="dep-module" style="background:#eceff1;border-color:#455a64;">M7: Graduation</div>
+    <span style="font-size:11px;color:var(--gray-500);">M5 + M6 have circular dependency (co-develop). M7 depends on M4.</span>
+  </div>
+</div>
+
+</div>
+
 <h3>Exam Scheduling</h3>
 <table class="compact">
   <tr><th>State</th><th>Transitions To</th><th>Triggered By</th></tr>
@@ -1074,6 +1566,53 @@ PaymentRecord 1---0..1 PaymentApproval</pre>
   <tr><td>Active Directory</td><td>Inbound</td><td>Student lookup by Student ID.</td><td>LDAP or Graph API. Stub returns seed student data.</td></tr>
   <tr><td>Email Service</td><td>Outbound</td><td>Bulk email with per-message retry. 15+ templates.</td><td><code>IEmailService</code> via SMTP or SendGrid.</td></tr>
 </table>
+
+<!-- INTEGRATION DATA FLOW DIAGRAM -->
+<div class="diagram-container">
+<h4>Integration Data Flow</h4>
+<div style="display:flex;justify-content:center;">
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px;max-width:700px;">
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+    <div class="d-node danger" style="font-size:11px;">ERP-BC<br><small>Courses, Batches,<br>Units, Faculty</small></div>
+    <div class="d-node danger" style="font-size:11px;">ERP-CRM<br><small>Students,<br>PI Numbers</small></div>
+    <div class="d-node neutral" style="font-size:11px;">Active Directory<br><small>Student<br>Lookup</small></div>
+  </div>
+
+  <div style="font-size:12px;color:var(--gray-400);">&#8595; reference data (read) &#8595;</div>
+
+  <div class="d-node dark" style="min-width:400px;font-size:14px;padding:16px;">
+    CIPM Examination Management System<br>
+    <small style="font-size:11px;opacity:0.7;">Scheduling &rarr; Paper Setting &rarr; Marking &rarr; Grading &rarr; Certificates &rarr; Graduation</small>
+  </div>
+
+  <div style="display:flex;gap:80px;">
+    <div style="text-align:center;">
+      <div style="font-size:12px;color:var(--gray-400);">&#8595; marks &amp; grades &#8595;</div>
+      <div class="d-node warning" style="font-size:11px;">Moodle LMS<br><small>Retrieve marks (inbound)<br>Publish results (outbound)<br>Publish final grades (outbound)</small></div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:12px;color:var(--gray-400);">&#8595; payments &#8595;</div>
+      <div class="d-node danger" style="font-size:11px;">ERP-BC<br><small>Approved payment<br>details (outbound)</small></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:40px;margin-top:8px;">
+    <div style="text-align:center;">
+      <div class="d-node primary" style="font-size:11px;">Microsoft 365<br><small>Calendar items<br>(outbound)</small></div>
+    </div>
+    <div style="text-align:center;">
+      <div class="d-node accent" style="font-size:11px;">Email Service<br><small>15+ templates<br>Bulk send (outbound)</small></div>
+    </div>
+    <div style="text-align:center;">
+      <div class="d-node primary" style="font-size:11px;">Azure AD<br><small>JWT Auth<br>(Staff + Student)</small></div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
 </section>
 
 <!-- ===== SECURITY ===== -->
@@ -1176,6 +1715,73 @@ PaymentRecord 1---0..1 PaymentApproval</pre>
 <!-- ===== DEPLOYMENT ===== -->
 <section id="deployment">
 <h2>22. Deployment Architecture</h2>
+
+<!-- DEPLOYMENT DIAGRAM -->
+<div class="diagram-container">
+<h4>Deployment Architecture</h4>
+<div class="flow-diagram">
+
+  <div class="fd-row">
+    <div class="d-node neutral" style="min-width:200px;">Web Browser<br><small>Staff Users + Students</small></div>
+  </div>
+  <div class="fd-arrow"></div>
+
+  <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;">
+    <div style="border:2px solid var(--primary);border-radius:12px;padding:16px;min-width:200px;text-align:center;">
+      <div style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Frontend</div>
+      <div class="d-node primary" style="width:100%;">CDN / Azure Static Web Apps<br><small>Angular 20 SPA<br>Build Artifacts</small></div>
+    </div>
+
+    <div style="border:2px solid #7c3aed;border-radius:12px;padding:16px;min-width:340px;">
+      <div style="font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Backend</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        <div class="d-node" style="background:#ede9fe;border-color:#7c3aed;color:#5b21b6;">.NET Core 8.0<br>API Instance 1</div>
+        <div class="d-node" style="background:#ede9fe;border-color:#7c3aed;color:#5b21b6;">.NET Core 8.0<br>API Instance 2</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;justify-content:center;">
+        <div class="d-node danger" style="font-size:11px;">Hangfire Server<br><small>Background Jobs</small></div>
+        <div class="d-node neutral" style="font-size:11px;">Hangfire Dashboard<br><small>/hangfire (staff only)</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fd-arrow"></div>
+
+  <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;">
+    <div style="border:2px solid var(--accent);border-radius:12px;padding:16px;">
+      <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Data</div>
+      <div style="display:flex;gap:8px;">
+        <div class="d-node accent">SQL Server<br>Database</div>
+        <div class="d-node accent">Blob Storage<br><small>PDFs, Excels</small></div>
+        <div class="d-node neutral">Redis Cache<br><small>(Optional)</small></div>
+      </div>
+    </div>
+
+    <div style="border:2px solid #7c3aed;border-radius:12px;padding:16px;">
+      <div style="font-size:11px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Identity</div>
+      <div style="display:flex;gap:8px;">
+        <div class="d-node" style="background:#ede9fe;border-color:#7c3aed;color:#5b21b6;">Azure AD<br>Staff Tenant</div>
+        <div class="d-node" style="background:#ede9fe;border-color:#7c3aed;color:#5b21b6;">Azure AD<br>Student Tenant</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fd-arrow"></div>
+
+  <div style="border:2px dashed var(--danger);border-radius:12px;padding:16px;">
+    <div style="font-size:11px;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;text-align:center;">External Systems</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+      <div class="d-node danger" style="font-size:11px;">ERP-BC<br><small>REST API</small></div>
+      <div class="d-node danger" style="font-size:11px;">ERP-CRM<br><small>REST API</small></div>
+      <div class="d-node warning" style="font-size:11px;">Moodle LMS<br><small>REST API</small></div>
+      <div class="d-node danger" style="font-size:11px;">Microsoft 365<br><small>Graph API</small></div>
+      <div class="d-node danger" style="font-size:11px;">Active Directory<br><small>LDAP/Graph</small></div>
+      <div class="d-node accent" style="font-size:11px;">Email Service<br><small>SMTP/SendGrid</small></div>
+    </div>
+  </div>
+
+</div>
+</div>
 
 <table>
   <tr><th>Component</th><th>Technology</th><th>Hosting</th></tr>
